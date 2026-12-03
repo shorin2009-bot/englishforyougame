@@ -5,7 +5,10 @@ import {
 } from 'remotion';
 
 /* ================= TIMELINE (30 fps) ================= */
-export const FPS = 30;
+export const FPS = 30;           // timeline units (all frame numbers below are 30-fps units)
+export const K = 2;              // render at 60 fps for smooth motion
+export const RENDER_FPS = FPS * K;
+const useF = () => useCurrentFrame() / K;
 export const CLIP_START = 660;          // 22.0 s – clip begins
 export const CLIP_FRAMES = 1429;        // 47.63 s
 export const END_START = 2080;          // end card slides in
@@ -49,7 +52,7 @@ const outline = (w: number, color: string): React.CSSProperties => ({
 
 /* ================= BACKGROUND ================= */
 const Bg: React.FC<{tint?: string; tintOpacity?: number}> = ({tint, tintOpacity = 0}) => {
-  const f = useCurrentFrame();
+  const f = useF();
   const ang = 160 + Math.sin(f / 90) * 12;
   const shapes = [
     {x: 90, y: 260, s: 70, c: '#fff6', sp: 0.9, k: 'star'},
@@ -94,7 +97,7 @@ const CAPS: Cap[] = [
   {from: 294, to: 372, text: <>Tui chưa nghĩ ra <b style={{color: '#7a5cff'}}>ý tưởng</b> gì hết trơn! 🥲</>},
 ];
 const Caption: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useF();
   const c = CAPS.find((x) => f >= x.from && f < x.to);
   if (!c) return null;
   const p = pop(f, c.from, 13);
@@ -112,7 +115,7 @@ const Caption: React.FC = () => {
 
 /* ================= SCENE A: HOOK (0–80) ================= */
 const SceneA: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useF();
   const p1 = pop(f, 3, 8);
   const p2 = pop(f, 34, 8);
   const pTag = pop(f, 12, 14);
@@ -172,7 +175,7 @@ const QMARKS = [
 ];
 const SceneBook: React.FC = () => {
   // local frame: 0 == global 75
-  const lf = useCurrentFrame();
+  const lf = useF();
   const enter = spring({frame: lf - 3, fps: FPS, config: {damping: 14, stiffness: 90}});
   const cam = camAt(lf - 3);
   const enterY = (1 - enter) * 1500, enterR = (1 - enter) * 16;
@@ -261,7 +264,7 @@ const IdeaCloud: React.FC<{lf: number}> = ({lf}) => {
 
 /* ================= SCENE E: CRYING (372–500) ================= */
 const SceneE: React.FC = () => {
-  const lf = useCurrentFrame(); // 0 == global 368
+  const lf = useF(); // 0 == global 368
   const inO = interpolate(lf, [0, 8], [0, 1], clamp);
   const pT = pop(lf, 10, 8);
   const pE = pop(lf, 2, 9);
@@ -324,11 +327,11 @@ const Marquee: React.FC<{f: number; speed?: number}> = ({f, speed = 1}) => {
       transform: 'rotate(-12deg)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: GAP}}>
       {ROWS.map((row, ri) => {
         const dir = ri % 2 ? 1 : -1;
-        const base = (f * (5.2 + ri * 0.5) * speed);
+        const base = (f * (3.4 + ri * 0.3) * speed);
         const off = ((dir * base) % rowW + rowW) % rowW;
         const items = [...row, ...row, ...row];
         return (
-          <div key={ri} style={{position: 'relative', height: TILE_H, width: rowW * 3, transform: `translateX(${-rowW + off - 200}px)`, display: 'flex', gap: GAP}}>
+          <div key={ri} style={{position: 'relative', height: TILE_H, width: rowW * 3, transform: `translate3d(${-rowW + off - 200}px,0,0)`, willChange: 'transform', display: 'flex', gap: GAP}}>
             {items.map((src, i) => (
               <div key={i} style={{flex: `0 0 ${TILE_W}px`, height: TILE_H, borderRadius: 22, overflow: 'hidden', border: '7px solid #fff',
                 boxShadow: '0 14px 30px #2a1f6a55', background: '#fff'}}>
@@ -342,50 +345,35 @@ const Marquee: React.FC<{f: number; speed?: number}> = ({f, speed = 1}) => {
   );
 };
 
-/* ================= SCENE F: "CÓ TUI ĐÂY" (495–660) ================= */
-const F_LINES = [
-  {from: 4, text: 'Rồi, rồi! 🙌', size: 112, color: '#ff4f7b'},
-  {from: 32, text: 'Có tui đây,\nbà lo gì! 😎', size: 104, color: '#7a4cff'},
-  {from: 93, text: 'Để tui làm cho\nbà coi nha! ✨', size: 100, color: '#ff7a1a'},
-  {from: 130, text: 'HAHAHA 🤣', size: 130, color: '#00a8e8'},
-];
+/* ================= SCENE F: SLIDE MARQUEE (495–660) – images only ================= */
 const SceneF: React.FC = () => {
-  const lf = useCurrentFrame(); // 0 == global 495
-  const wipe = lerp(lf, [0, 16], [-1400, 2200], Easing.inOut(Easing.quad));
-  const acc = interpolate(lf, [120, 165], [0, 1], {...clamp, easing: Easing.in(Easing.quad)});
-  const mf = lf + acc * acc * 120;
-  const zoom = interpolate(lf, [140, 165], [1, 2.6], {...clamp, easing: Easing.in(Easing.cubic)});
-  const blur = interpolate(lf, [148, 165], [0, 10], clamp);
-  const cur = [...F_LINES].reverse().find((l) => lf >= l.from);
-  const cardOut = interpolate(lf, [146, 156], [1, 0], clamp);
+  const lf = useF(); // 0 == global 495
+  const wipe = lerp(lf, [0, 18], [-1400, 2200], Easing.inOut(Easing.quad));
   const X = wipe + 450;
-  const reveal = lf >= 16 ? 'none' : `polygon(0px 0px, ${X + 312}px 0px, ${X - 312}px 1920px, 0px 1920px)`;
+  const reveal = lf >= 18 ? 'none' : `polygon(0px 0px, ${X + 312}px 0px, ${X - 312}px 1920px, 0px 1920px)`;
+  // gentle, continuous camera: slow push-in + 3D tilt that eases flat, then a smooth zoom-through into the clip
+  const push = interpolate(lf, [0, 140], [1.18, 1.0], {...clamp, easing: Easing.out(Easing.quad)});
+  const tilt = interpolate(lf, [0, 140], [22, 10], {...clamp, easing: Easing.inOut(Easing.sin)});
+  const zoom = interpolate(lf, [138, 165], [1, 2.4], {...clamp, easing: Easing.in(Easing.cubic)});
+  const blur = interpolate(lf, [150, 165], [0, 6], clamp);
+  const acc = interpolate(lf, [130, 165], [0, 1], clamp);
+  const mf = lf + acc * acc * 30;
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{clipPath: reveal}}>
-      <Bg />
-      <AbsoluteFill style={{transform: `scale(${zoom})`, filter: `blur(${blur}px)`}}>
-        <Marquee f={mf} />
-        <AbsoluteFill style={{background: 'radial-gradient(ellipse 70% 40% at 50% 50%, #1b1450aa, #1b145000 100%)'}} />
+        <Bg />
+        <AbsoluteFill style={{perspective: '1800px', perspectiveOrigin: '50% 45%'}}>
+          <AbsoluteFill style={{transform: `scale(${push * zoom}) rotateX(${tilt}deg)`, filter: blur > 0.05 ? `blur(${blur}px)` : undefined, willChange: 'transform'}}>
+            <Marquee f={mf} />
+          </AbsoluteFill>
+        </AbsoluteFill>
+        {/* soft light sweep for a cinematic feel */}
+        <AbsoluteFill style={{background: `linear-gradient(115deg, transparent ${lf * 0.9 - 30}%, #ffffff30 ${lf * 0.9 - 15}%, transparent ${lf * 0.9}%)`}} />
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse 90% 70% at 50% 50%, transparent 60%, #2a1f6a55 100%)'}} />
       </AbsoluteFill>
-      {cur && (() => {
-        const p = pop(lf, cur.from, 10);
-        const laugh = cur.text.startsWith('HAHA') ? Math.sin(lf * 1.3) * 5 : 0;
-        return (
-          <div style={{position: 'absolute', left: 70, width: 820, top: 700, height: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: cardOut}}>
-            <div style={{background: '#fff', borderRadius: 48, padding: '40px 50px', border: '8px solid #2b2b6b', boxShadow: `0 16px 0 ${cur.color}`,
-              transform: `scale(${0.6 + 0.4 * p}) rotate(${-3 + laugh}deg)`, textAlign: 'center'}}>
-              <div style={{fontFamily: HEAD, fontWeight: 800, fontSize: cur.size, lineHeight: 1.05, color: cur.color, whiteSpace: 'pre-line'}}>{cur.text}</div>
-            </div>
-          </div>
-        );
-      })()}
-      </AbsoluteFill>
-      {/* entrance wipe band */}
       <div style={{position: 'absolute', top: -400, left: wipe, width: 900, height: 2800, transform: 'rotate(18deg)',
         background: 'linear-gradient(90deg, #ffe14d00, #ffe14d 20%, #ff8fc0 60%, #ff8fc000)'}} />
-      {/* white flash before clip */}
-      <AbsoluteFill style={{background: '#fff', opacity: interpolate(lf, [152, 163], [0, 1], clamp)}} />
+      <AbsoluteFill style={{background: '#fff', opacity: interpolate(lf, [150, 164], [0, 1], {...clamp, easing: Easing.in(Easing.quad)})}} />
     </AbsoluteFill>
   );
 };
@@ -394,7 +382,7 @@ const SceneF: React.FC = () => {
 // crop rects in the 1728x1080 source
 const FULL = {x: 0, y: 54, w: 1728, h: 972};
 const EDIT = {x: 400, y: 159, w: 1289, h: 725};
-const isEditor = (f: number) => f < 34 || (f >= 391 && f < 501) || f >= 980;
+const isEditor = (f: number) => { const t = f / FPS + 1e-4; return t < 1.1333 || (t >= 13.0333 && t < 16.6833) || t >= 32.65; };
 const CARD = {x: 40, y: 440, w: 1000, h: 563};
 
 type Stage = {name: string; icon: string; color: string};
@@ -429,7 +417,7 @@ const ClipCard: React.FC<{lf: number}> = ({lf}) => {
       background: '#000'}}>
       <div style={{position: 'absolute', left: -r.x * sc, top: -r.y * sc, width: 1728 * sc, height: 1080 * sc}}>
         {lf < CLIP_FRAMES - 1
-          ? <OffthreadVideo src={staticFile('clip.mp4')} muted style={{width: '100%', height: '100%'}} />
+          ? <OffthreadVideo src={staticFile('clip60.mp4')} muted style={{width: '100%', height: '100%'}} />
           : <Img src={staticFile('lastframe.jpg')} style={{width: '100%', height: '100%'}} />}
       </div>
     </div>
@@ -456,7 +444,7 @@ const Sparkles: React.FC<{lf: number; at: number}> = ({lf, at}) => {
 };
 
 const ClipSection: React.FC = () => {
-  const lf = useCurrentFrame(); // 0 == CLIP_START
+  const lf = useF(); // 0 == CLIP_START
   const inP = spring({frame: lf, fps: FPS, config: {damping: 16, stiffness: 120}});
   const head = pop(lf, 4, 13);
   const sub = [...SUBS].reverse().find((s) => lf >= s.from)!;
@@ -521,7 +509,7 @@ const ClipSection: React.FC = () => {
 
 /* ================= END CARD ================= */
 const EndCard: React.FC = () => {
-  const lf = useCurrentFrame();
+  const lf = useF();
   const inY = interpolate(lf, [0, 14], [1920, 0], {...clamp, easing: Easing.out(Easing.cubic)});
   const p1 = pop(lf, 10, 10), p2 = pop(lf, 20, 12), p3 = pop(lf, 30, 12);
   return (
@@ -550,23 +538,23 @@ export const Main: React.FC = () => {
   useFonts();
   return (
     <AbsoluteFill style={{background: '#b9b4ff'}}>
-      <Sequence from={75} durationInFrames={310} layout="none"><AbsoluteFill style={{zIndex: 0}}><SceneBookWrap /></AbsoluteFill></Sequence>
-      <Sequence from={0} durationInFrames={84}><SceneA /></Sequence>
-      <Sequence from={0} durationInFrames={400}><Caption /></Sequence>
-      <Sequence from={368} durationInFrames={132}><SceneE /></Sequence>
-      <Sequence from={495} durationInFrames={170}><SceneF /></Sequence>
-      <Sequence from={CLIP_START} durationInFrames={END_START - CLIP_START + 20}><ClipIn /></Sequence>
-      <Sequence from={END_START} durationInFrames={TOTAL - END_START}><EndCard /></Sequence>
+      <Sequence from={(75) * K} durationInFrames={(310) * K} layout="none"><AbsoluteFill style={{zIndex: 0}}><SceneBookWrap /></AbsoluteFill></Sequence>
+      <Sequence from={(0) * K} durationInFrames={(84) * K}><SceneA /></Sequence>
+      <Sequence from={(0) * K} durationInFrames={(400) * K}><Caption /></Sequence>
+      <Sequence from={(368) * K} durationInFrames={(152) * K}><SceneE /></Sequence>
+      <Sequence from={(495) * K} durationInFrames={(170) * K}><SceneF /></Sequence>
+      <Sequence from={(CLIP_START) * K} durationInFrames={(END_START - CLIP_START + 20) * K}><ClipIn /></Sequence>
+      <Sequence from={(END_START) * K} durationInFrames={(TOTAL - END_START) * K}><EndCard /></Sequence>
     </AbsoluteFill>
   );
 };
 const SceneBookWrap: React.FC = () => {
-  const lf = useCurrentFrame();
+  const lf = useF();
   return <AbsoluteFill style={{opacity: interpolate(lf, [0, 6], [0, 1], clamp)}}><SceneBook /></AbsoluteFill>;
 };
 const ClipIn: React.FC = () => {
-  const lf = useCurrentFrame();
-  const flash = interpolate(lf, [0, 12], [1, 0], clamp);
+  const lf = useF();
+  const flash = interpolate(lf, [0, 14], [1, 0], {...clamp, easing: Easing.out(Easing.quad)});
   return (
     <AbsoluteFill>
       <ClipSection />
