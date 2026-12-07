@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rap Warm-up – tải video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vui, rực rỡ, như poster lớp học
+   IDEA: tấm bảng phát hành của một "bài rap lớp học" – vé tải video
+   PICTURE: hai trình phát video (ngang và dọc) là hình chính
+   COLOUR and TYPE: xanh dương chủ đạo, vàng và hồng nhấn; Baloo 2 + Be Vietnam Pro
+   LAYOUT: tiêu đề, hai thẻ video cạnh nhau (xếp dọc trên điện thoại), lời rap kèm nghĩa */
+:root{color-scheme:light dark;--bg:light-dark(#EAF6FF,#0E1838);--card:light-dark(#FFFFFF,#18244F);--ink:light-dark(#1D2B6B,#EEF3FF);--soft:light-dark(#53609A,#AEB9E6);--yel:#FFD93D;--pink:#FF4F93;--blue:#2F8CFF;--line:light-dark(#1D2B6B,#0A1028)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:30px;font-weight:800;margin-bottom:14px}
+h3{font-size:24px;font-weight:800}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-bottom:26px}
+.tag{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:3px solid var(--line);border-radius:999px;padding:4px 18px 3px;font:800 20px "Baloo 2",sans-serif;box-shadow:0 5px 0 var(--line);transform:rotate(-2deg)}
+.sub{color:var(--soft);margin:8px 0 0;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:4px solid var(--line);border-radius:28px;padding:18px;box-shadow:0 8px 0 var(--line)}
+.card h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:4px 4px 12px}
+.card h3 small{font:600 14px "Be Vietnam Pro",sans-serif;color:var(--soft)}
+video{display:block;width:100%;border-radius:18px;background:#000;border:3px solid var(--yel)}
+.port video{max-height:70vh;width:auto;max-width:100%;margin:0 auto}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{font:800 17px "Baloo 2",sans-serif;min-height:46px;padding:6px 18px 4px;border-radius:14px;border:3px solid var(--line);cursor:pointer;color:var(--line);background:var(--yel);box-shadow:0 4px 0 var(--line)}
+button.alt{background:#fff}
+button.pk{background:var(--pink);color:#fff}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+.msg{min-height:1.4em;font-size:14px;color:var(--soft);margin:8px 4px 0}
+.lyr{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.ln{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 16px}
+.ln b{font:800 22px "Baloo 2",sans-serif;display:block}
+.ln span{color:var(--pink);font-weight:700}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+@media(prefers-reduced-motion:reduce){.tag{transform:none}}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="top">
+    <span class="tag"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4" fill="#FFD93D" stroke="#1D2B6B" stroke-width="1.8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" fill="none" stroke="#1D2B6B" stroke-width="2" stroke-linecap="round"/></svg>RAP WARM-UP</span>
+    <div>
+      <h1>Good Kids Rap – video khởi động</h1>
+      <p class="sub">Bài rap 57 giây về tính cách tốt: strong, brave, kind, fair, respectful, friendly. Có 2 khung: ngang 16:9 để chiếu lớp, dọc 9:16 để đăng TikTok.</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h3>Bản ngang 16:9 <small>chiếu lớp, YouTube</small></h3>
+      <video src="Land_main.mp4" poster="Land_thumb.jpg" controls preload="metadata" playsinline></video>
+      <div class="btns">
+        <button data-f="Land_main.mp4" data-n="RapWarmUp_16x9_HD.mp4">Tải bản đẹp · 25 MB</button>
+        <button class="alt" data-f="Land_light.mp4" data-n="RapWarmUp_16x9_nhe.mp4">Bản nhẹ · 11 MB</button>
+        <button class="pk" data-f="Land_thumb.jpg" data-n="RapWarmUp_16x9_bia.jpg">Ảnh bìa</button>
+      </div>
+      <p class="msg" aria-live="polite"></p>
+    </section>
+
+    <section class="card port">
+      <h3>Bản dọc 9:16 <small>TikTok, Reels</small></h3>
+      <video src="Port_main.mp4" poster="Port_thumb.jpg" controls preload="metadata" playsinline></video>
+      <div class="btns">
+        <button data-f="Port_main.mp4" data-n="RapWarmUp_9x16_HD.mp4">Tải bản đẹp · 25 MB</button>
+        <button class="alt" data-f="Port_light.mp4" data-n="RapWarmUp_9x16_nhe.mp4">Bản nhẹ · 11 MB</button>
+        <button class="pk" data-f="Port_thumb.jpg" data-n="RapWarmUp_9x16_bia.jpg">Ảnh bìa</button>
+      </div>
+      <p class="msg" aria-live="polite"></p>
+    </section>
+  </div>
+</div>
+
+<div class="band">
+  <h2>Lời rap và nghĩa (để học sinh đọc theo)</h2>
+  <div class="lyr" id="lyr"></div>
+  <p class="note">Chữ trong video khớp với tiếng trong file voice. Ở đoạn 28–35 giây, file voice hát "I'm never selfish" 1 lần rồi "I'm ready to be friendly" 3 lần (lời gốc ghi selfish 2 lần, friendly 2 lần), nên video hiện đúng theo tiếng hát.</p>
+</div>
+
+<script>
+{
+  const L=[["Are you ready? Yes!","Các em sẵn sàng chưa? Rồi ạ!"],["Here we go!","Bắt đầu nào!"],["I'm strong!","Mình mạnh mẽ"],["I'm brave!","Mình dũng cảm"],["I never fight!","Mình không bao giờ đánh nhau"],["I've got a beautiful heart!","Mình có tấm lòng nhân hậu"],["Now we learn and play!","Giờ mình cùng học, cùng chơi"],["Let's be kind!","Hãy tốt bụng nhé"],["Let's be fair!","Hãy công bằng nhé"],["Let's be respectful!","Hãy biết tôn trọng nhé"],["I'm never selfish!","Mình không bao giờ ích kỷ"],["I'm ready to be friendly!","Mình sẵn sàng thân thiện"]];
+  document.getElementById('lyr').innerHTML=L.map(([e,v])=>`<div class="ln"><b>${e}</b><span>${v}</span></div>`).join('');
+
+  let dl=null;
+  const btns=[...document.querySelectorAll('button[data-f]')];
+  const say=(b,t)=>{b.closest('section').querySelector('.msg').textContent=t};
+  btns.forEach(b=>b.addEventListener('click',async()=>{
+    if(!dl){say(b,'Khung xem này chưa cho tải. Hãy mở trang trên claude.ai bằng trình duyệt máy tính.');return}
+    b.disabled=true;say(b,'Đang chuẩn bị file…');
+    try{
+      const r=await fetch(b.dataset.f);
+      if(!r.ok) throw {code:'fetch'};
+      const blob=await r.blob();
+      await dl.save({filename:b.dataset.n,data:blob});
+      say(b,'Đã lưu: '+b.dataset.n);
+    }catch(e){
+      const c=e&&e.code;
+      say(b,c==='declined'?'Đã huỷ tải.':c==='rate_limited'?'Đang có một lượt tải khác, đợi chút rồi bấm lại nhé.':c==='host_unavailable'?'Ứng dụng này không lưu được file. Hãy mở trang trên trình duyệt hoặc máy tính.':'Chưa tải được, cô thử bấm lại nhé.');
+    }finally{b.disabled=false}
+  }));
+  if(window.claude&&claude.use){claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
