@@ -66,3 +66,5 @@ Bài đã làm theo cách này: `Matching_entrance_examination_theo_mau.pptx`
   câu hỏi 38 pt trong hộp rộng 8,9M EMU (không chạm chiếc lá ở góc phải). Đừng thu nhỏ chữ để tránh chồng, hãy cho xuống dòng.
 - Hiệu ứng/liên kết các slide câu hỏi PHẢI giống game gốc: kiểm tra bằng cách so XML timing của nút đúng/sai với slide gốc (đã đối chiếu: Q1, Q2, Q4 giống hệt, Q3/Q5 chỉ đổi spid).
 - Dựng lại từ file gốc: `quiz_game.py` (câu hỏi + đáp án) rồi `set_scene_backgrounds.py <thư mục> <thư mục có loc1..5.jpg>` (nền cảnh).
+- Điều hướng game: cảnh ĐÚNG (slide 5, 8, 11, 14, 17) bấm hình cậu bé → **sang câu kế tiếp** (slide 6, 9, 12, 15; câu 5 → slide 18 "thank you"),
+  KHÔNG quay về câu hỏi. Cảnh SAI (4, 7, 10, 13, 16) bấm → quay lại câu hỏi để chọn lại. Công cụ: `tools/pptx_quiz_game/link_next_question.py <thư mục>` (chạy sau quiz_game.py).
