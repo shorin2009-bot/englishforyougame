@@ -29,6 +29,10 @@ SRC=<thư mục SRC> REF=<thư mục REF> python3 tools/pptx_matching/build_matc
 # 3) nén lại (đặt [Content_Types].xml đầu tiên), chạy validate.py --original, render bằng LibreOffice để xem trạng thái cuối
 #    (thêm --final để ra bản xem trước đáp án đã bay sang vị trí)
 ```
+**Kích thước (quan trọng):** ô đáp án bay sang cạnh từ bên trái nên phải *còn chỗ trống* giữa hai cột, nếu không ô bay sang sẽ đè lên các đáp án chưa chọn
+ở cột phải (lỗi đã gặp ở bản đầu). Điều kiện: bề rộng cột trái + 2 × bề rộng cột phải + lề ≤ bề rộng slide.
+Script tự thu nhỏ cả khung lẫn chữ của 2 cột theo `SCALE` (mặc định 0.8); chữ dài thì giảm SCALE thêm. Luôn render bản `--final` để kiểm tra không đè.
+
 Lưu ý: LibreOffice không chạy hiệu ứng, chỉ PowerPoint (chế độ trình chiếu) mới chạy đúng bài này.
 
 Bài đã làm theo cách này: `Matching_entrance_examination_theo_mau.pptx`

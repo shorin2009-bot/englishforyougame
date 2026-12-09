@@ -79,6 +79,32 @@ for e in sptree:
     for bp in e.iter('{%s}bodyPr' % NS['a']):
         bp.set('wrap', 'none')
 
+# ---------------------------------------------------------------- shrink both columns so a flown-in answer fits in the gap
+# (otherwise the landed answer covers the options that are still in column B)
+K = float(os.environ.get('SCALE', '0.8'))
+A_NS = '{%s}' % NS['a']
+
+
+def scale_group(ids, anchor_x, anchor_y):
+    for i in ids:
+        e = by_id(i)
+        off, ext = e.find('.//a:off', NS), e.find('.//a:ext', NS)
+        x, y, w, h = int(off.get('x')), int(off.get('y')), int(ext.get('cx')), int(ext.get('cy'))
+        off.set('x', str(int(anchor_x + K * (x - anchor_x)))); off.set('y', str(int(anchor_y + K * (y - anchor_y))))
+        ext.set('cx', str(int(w * K))); ext.set('cy', str(int(h * K)))
+        for rpr in e.iter(A_NS + 'rPr'):
+            for att in ('sz', 'spc'):
+                if rpr.get(att):
+                    rpr.set(att, str(int(int(rpr.get(att)) * K)))
+        for sp in e.iter(A_NS + 'spcPts'):
+            sp.set('val', str(int(int(sp.get('val')) * K)))
+
+
+for rows, side in ((LEFT, 'L'), (RIGHT, 'R')):
+    for row in rows:
+        vx, vy, vw, vh = visible(row[0])
+        scale_group(row, vx if side == 'L' else vx + vw, vy + vh / 2)
+
 # ---------------------------------------------------------------- geometry of the answer flight
 visL = [visible(l[0]) for l in LEFT]
 visR = [visible(r[0]) for r in RIGHT]
