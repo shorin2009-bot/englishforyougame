@@ -37,11 +37,12 @@ QUIZ = {
     15: ('In order to study at Quoc Hoc - Hue, you have to pass a(n) ', '.',
          ['midterm test', 'school project', 'entrance examination', 'final examination'], 'C'),
 }
-Q_SZ = 3600
-OPT_SZ = 2000          # normal options
-OPT_SZ_LONG = 1800     # options with 20+ characters (entrance examination(s)) so they never touch the kid sticker
-OPT_W = 3850000
-SHIFT = -120000        # nudge text left, away from the kid sticker on the right edge of each card
+Q_SZ = 3800            # a touch under the original 40 so the longest question stays on 2 lines
+Q_BOX_W = 8900000      # stays clear of the leaf decoration at the top right
+OPT_SZ = 2800          # big: fills the card (long phrases wrap onto 2 lines, centred)
+OPT_W = 3000000        # text area between the letter sticker and the kid sticker on the card
+OPT_H = 1100000
+SHIFT = -200000        # nudge text left, away from the kid sticker on the right edge of each card
 
 
 def by_id(root, i):
@@ -141,7 +142,7 @@ for n, (pre, post, opts, corr) in QUIZ.items():
     # question text
     q = by_id(root, 26)
     off, ext = off_ext(q)
-    off.set('x', '1721507'); off.set('y', '900000'); ext.set('cx', '8588551'); ext.set('cy', '1100000')
+    off.set('x', str((12192000 - Q_BOX_W) // 2)); off.set('y', '880000'); ext.set('cx', str(Q_BOX_W)); ext.set('cy', '1200000')
     set_text_runs(q, [(pre, '000000'), ('_______', '939598'), (post, None)], Q_SZ)
     # options
     for L, text in zip(LET, opts):
@@ -151,11 +152,17 @@ for n, (pre, post, opts, corr) in QUIZ.items():
         runs = tb.findall('.//a:r', NS)
         assert len(runs) == 1, (n, L, len(runs))
         runs[0].find('a:t', NS).text = text
-        runs[0].find('a:rPr', NS).set('sz', str(OPT_SZ_LONG if len(text) >= 20 else OPT_SZ))
+        runs[0].find('a:rPr', NS).set('sz', str(OPT_SZ))
         for lp in tb.iter(A + 'spcPts'):
-            lp.set('val', '2700')
+            lp.set('val', str(int(OPT_SZ * 1.15)))
         o, e = off_ext(tb)
-        centre = int(o.get('x')) + int(e.get('cx')) // 2
-        o.set('x', str(centre + SHIFT - OPT_W // 2)); e.set('cx', str(OPT_W))
+        centre_x = int(o.get('x')) + int(e.get('cx')) // 2
+        centre_y = int(o.get('y')) + int(e.get('cy')) // 2
+        o.set('x', str(centre_x + SHIFT - OPT_W // 2)); o.set('y', str(centre_y - OPT_H // 2))
+        e.set('cx', str(OPT_W)); e.set('cy', str(OPT_H))
+        bp = tb.find('p:txBody/a:bodyPr', NS)
+        bp.set('anchor', 'ctr'); bp.set('wrap', 'square')
+        for ch in list(bp):
+            bp.remove(ch)                                  # no autofit: the box is the card's text area, text centred in it
     tree.write(path, xml_declaration=True, encoding='UTF-8', standalone=True)
     print(f'slide{n}: correct {old} -> {corr}')

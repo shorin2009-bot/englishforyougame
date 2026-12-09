@@ -62,3 +62,7 @@ Bài đã làm theo cách này: `Matching_entrance_examination_theo_mau.pptx`
 - Nền các slide "cảnh cậu bé đi" của game theo thứ tự bản đồ (slide 2): câu 1 = Flower Garden (slide 4,5), câu 2 = Small Bridge (7,8),
   câu 3 = Bookshop (10,11), câu 4 = Playground (13,14), câu 5 = School (16,17). Mỗi cặp slide (sai, đúng) dùng chung 1 ảnh nền
   (`ppt/media/bg_location_n.jpg`, đổi bằng cách trỏ lại rel của hình `Freeform 2`).
+- Cỡ chữ game (thầy/cô muốn "chữ to vừa khung"): đáp án 28 pt, căn giữa thẻ, cụm dài tự xuống 2 dòng (hộp chữ 3,0M x 1,1M EMU, lệch trái 0,2M để tránh hình bé bên phải thẻ);
+  câu hỏi 38 pt trong hộp rộng 8,9M EMU (không chạm chiếc lá ở góc phải). Đừng thu nhỏ chữ để tránh chồng, hãy cho xuống dòng.
+- Hiệu ứng/liên kết các slide câu hỏi PHẢI giống game gốc: kiểm tra bằng cách so XML timing của nút đúng/sai với slide gốc (đã đối chiếu: Q1, Q2, Q4 giống hệt, Q3/Q5 chỉ đổi spid).
+- Dựng lại từ file gốc: `quiz_game.py` (câu hỏi + đáp án) rồi `set_scene_backgrounds.py <thư mục> <thư mục có loc1..5.jpg>` (nền cảnh).
