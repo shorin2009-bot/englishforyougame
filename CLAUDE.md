@@ -44,3 +44,11 @@ Bài đã làm theo cách này: `Matching_entrance_examination_theo_mau.pptx`
 - Hiệu ứng "Shape" vào = `presetID=6 entr`, `animEffect filter="circle(out)"`. Âm thanh hiện ra = copy `media1.mp3` của bộ bài.
 - Morph = `mc:AlternateContent` + `p159:morph option="byObject"`; đặt tên đối tượng bắt đầu bằng `!!` để Morph ghép giữa các slide.
 - Giọng đọc từ vựng tạo bằng TTS offline (festival slt, giọng Mỹ nữ) — thầy/cô có thể thay bằng ghi âm thật.
+
+## Game "Happy Steps To School" (file `game school.pptx`, bản đã thay câu hỏi: `game school - cau hoi moi.pptx`)
+- 5 slide câu hỏi: 3, 6, 9, 12, 15 (các slide giữa là cảnh cậu bé đi học: sai → slide kế tiếp, đúng → nhảy tới slide cảnh thắng).
+- Trên mỗi slide câu hỏi, id giống nhau: nút bấm `Nút A..D` = 43..46, chữ cái A..D = 35..38, nền thẻ = 39..42, dấu đúng `B Báo Đúng` = 34,
+  dấu sai `B Báo Sai n` = 30..33, chữ đáp án = TextBox 22 (A) 24 (B) 23 (C) 25 (D), câu hỏi = TextBox 26.
+- Đáp án đúng gắn vào *hiệu ứng tương tác + hyperlink* của từng nút (không phải chữ). Đổi đáp án đúng phải đổi cả hai.
+  Công cụ: `tools/pptx_quiz_game/quiz_game.py <thư mục giải nén>` — sửa dict `QUIZ` (câu, 4 đáp án, chữ cái đúng), script tự đổi hiệu ứng, link, vị trí dấu đúng/sai.
+- Bộ câu đã làm (đề thầy/cô gửi): Q1 C gifted students · Q2 A midterm test · Q3 D outdoor activities · Q4 B school facilities · Q5 C entrance examination.
