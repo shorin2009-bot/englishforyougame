@@ -59,3 +59,6 @@ Bài đã làm theo cách này: `Matching_entrance_examination_theo_mau.pptx`
 - Muốn thay giọng: chỉ cần thay `q1.mp3..q5.mp3` rồi chạy lại script (độ dài mp3 tự đo).
 - Google AI Studio: web không vào được từ môi trường cloud này, và khoá API Gemini không lưu được qua `request_credential` (header `x-goog-api-key` bị từ chối).
   Nên mặc định dùng giọng offline (`gen_voice_offline.sh`, festival slt, Mỹ nữ). Thầy/cô có thể tạo 5 file mp3 trong AI Studio rồi gửi để thay vào.
+- Nền các slide "cảnh cậu bé đi" của game theo thứ tự bản đồ (slide 2): câu 1 = Flower Garden (slide 4,5), câu 2 = Small Bridge (7,8),
+  câu 3 = Bookshop (10,11), câu 4 = Playground (13,14), câu 5 = School (16,17). Mỗi cặp slide (sai, đúng) dùng chung 1 ảnh nền
+  (`ppt/media/bg_location_n.jpg`, đổi bằng cách trỏ lại rel của hình `Freeform 2`).
