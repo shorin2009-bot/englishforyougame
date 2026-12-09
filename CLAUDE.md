@@ -1,0 +1,42 @@
+# Ghi nhớ cho Claude khi làm việc với thầy/cô (giáo viên tiếng Anh THCS)
+
+Luôn trả lời bằng tiếng Việt. Nội dung tiếng Anh cho học sinh phải đúng trình độ THCS (11–15 tuổi).
+
+## Bài tập MATCHING trong PowerPoint — LUÔN làm theo cách này
+
+Thầy/cô đã chốt cách làm bằng file mẫu `tools/pptx_matching/matching_mau_cua_giao_vien.pptx`
+(slide "Match the verbs with the nouns", chủ đề Tết). **Không tự nghĩ kiểu khác** (không vẽ đường nối).
+
+Cách chạy của bài:
+- Cột trái: các từ 1, 2, 3… Cột phải: các đáp án a, b, c…
+- Khung vàng phát sáng (`Highlight word N`) đặt phía sau từ đang hỏi, **nhấp nháy phóng to/thu nhỏ liên tục**
+  (emphasis Grow/Shrink, lặp 2000 lần, tự chạy khi vào slide). Chỉ từ 1 hiện lúc đầu, các khung còn lại ẩn.
+- Mỗi đáp án bên phải có **vùng bấm trong suốt** (`Click step S - x`, hình chữ nhật alpha 0) nằm trên cùng.
+  Mỗi bước chỉ có vùng bấm của những đáp án còn lại.
+- Bấm **sai**: ô đáp án (khung + chữ) **rung ngang 0,5 s** + phát tiếng sai (`media2.mp3`, 757 ms).
+- Bấm **đúng**: ô đáp án **bay sang nằm cạnh từ bên trái** (0,9 s, accel/decel 50%) + tiếng đúng (`media1.mp3`, 1080 ms);
+  khung vàng cũ mờ dần (fade 0,3 s), các vùng bấm của bước đó biến mất, sau 0,9 s khung vàng của từ kế tiếp hiện (fade)
+  và bắt đầu nhấp nháy, vùng bấm bước kế tiếp xuất hiện.
+- Hai file mp3 nhúng thật vào slide (hình loa `Sound correct` / `Sound wrong` đặt ngoài slide, gọi bằng
+  `cmd playFrom(0.0)` trong interactive sequence). Dùng lại đúng 2 file mp3 của file mẫu.
+- Mọi hiệu ứng là các `interactiveSeq` (trigger onClick vào vùng bấm), không phụ thuộc click của mainSeq.
+
+Công cụ dựng sẵn: `tools/pptx_matching/build_matching.py`
+```bash
+# 1) giải nén file chứa 5+5 ô (SRC) và file mẫu (REF) ra 2 thư mục
+# 2) sửa LEFT / RIGHT / ANSWER trong script cho đúng id hình của slide
+SRC=<thư mục SRC> REF=<thư mục REF> python3 tools/pptx_matching/build_matching.py <thư mục ra>
+# 3) nén lại (đặt [Content_Types].xml đầu tiên), chạy validate.py --original, render bằng LibreOffice để xem trạng thái cuối
+#    (thêm --final để ra bản xem trước đáp án đã bay sang vị trí)
+```
+Lưu ý: LibreOffice không chạy hiệu ứng, chỉ PowerPoint (chế độ trình chiếu) mới chạy đúng bài này.
+
+Bài đã làm theo cách này: `Matching_entrance_examination_theo_mau.pptx`
+(đáp án: 1–d entrance examination, 2–c school facilities, 3–b outdoor activities, 4–e midterm test, 5–a gifted students).
+
+## Quy trình sửa PPTX (đã dùng ở bộ PW G7 U6 Look 1)
+- PPTX là file zip XML: giải nén → sửa bằng lxml → nén lại (`[Content_Types].xml` đứng đầu) →
+  `validate.py --original <gốc>` → render LibreOffice kiểm tra.
+- Hiệu ứng "Shape" vào = `presetID=6 entr`, `animEffect filter="circle(out)"`. Âm thanh hiện ra = copy `media1.mp3` của bộ bài.
+- Morph = `mc:AlternateContent` + `p159:morph option="byObject"`; đặt tên đối tượng bắt đầu bằng `!!` để Morph ghép giữa các slide.
+- Giọng đọc từ vựng tạo bằng TTS offline (festival slt, giọng Mỹ nữ) — thầy/cô có thể thay bằng ghi âm thật.
