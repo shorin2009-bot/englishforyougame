@@ -68,3 +68,12 @@ Bài đã làm theo cách này: `Matching_entrance_examination_theo_mau.pptx`
 - Dựng lại từ file gốc: `quiz_game.py` (câu hỏi + đáp án) rồi `set_scene_backgrounds.py <thư mục> <thư mục có loc1..5.jpg>` (nền cảnh).
 - Điều hướng game: cảnh ĐÚNG (slide 5, 8, 11, 14, 17) bấm hình cậu bé → **sang câu kế tiếp** (slide 6, 9, 12, 15; câu 5 → slide 18 "thank you"),
   KHÔNG quay về câu hỏi. Cảnh SAI (4, 7, 10, 13, 16) bấm → quay lại câu hỏi để chọn lại. Công cụ: `tools/pptx_quiz_game/link_next_question.py <thư mục>` (chạy sau quiz_game.py).
+
+## Chant/bài hát "karaoke": âm thanh đọc tới từ nào, từ đó đổi màu (file `Chant_tf_dz_karaoke.pptx`)
+- Công cụ: `tools/pptx_karaoke/` — `align_words.py` (tìm giây đọc từng từ, offline bằng pocketsphinx, căn từng dòng theo nhịp)
+  rồi `SRC=<giải nén> AUDIO=<wav/mp3> TIMING=<json> python3 build_karaoke.py <ra>`.
+- Cách làm: mỗi từ có 1 bản sao cả hộp chữ (chỉ từ đó màu hồng `F60F6C` + viền cùng màu, chữ khác trong suốt) chồng khít lên hộp gốc;
+  bản sao hiện/ẩn (Appear/Disappear) đúng giây trong cùng 1 click với mp3. Bấm slide 1 lần → nhạc + chữ chạy; bấm tai nghe (id 8) → nghe lại.
+- Phiên âm: âm "ch" = /tʃ/, âm "j" = /dʒ/ (không viết /tf/, /dz/); font VAG Rounded không có ʃ ʒ nên run phiên âm dùng Arial.
+- Font Canva nhúng dạng EOT trong `ppt/fonts` (có thể tách ra OTF để LibreOffice render đúng). Kèm video xem trước `Chant_tf_dz_xem_truoc.mp4` để kiểm tra khớp tiếng.
+
