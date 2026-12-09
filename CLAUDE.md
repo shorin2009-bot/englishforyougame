@@ -52,3 +52,10 @@ Bài đã làm theo cách này: `Matching_entrance_examination_theo_mau.pptx`
 - Đáp án đúng gắn vào *hiệu ứng tương tác + hyperlink* của từng nút (không phải chữ). Đổi đáp án đúng phải đổi cả hai.
   Công cụ: `tools/pptx_quiz_game/quiz_game.py <thư mục giải nén>` — sửa dict `QUIZ` (câu, 4 đáp án, chữ cái đúng), script tự đổi hiệu ứng, link, vị trí dấu đúng/sai.
 - Bộ câu đã làm (đề thầy/cô gửi): Q1 C gifted students · Q2 A midterm test · Q3 D outdoor activities · Q4 B school facilities · Q5 C entrance examination.
+
+## Slide "câu hỏi hiện lần lượt + giọng đọc mp3 + bấm nghe lại" (Talk Show)
+- Công cụ: `tools/pptx_audio_reveal/build_reveal.py` (`SRC=<thư mục giải nén> AUDIO=<thư mục có q1.mp3..q5.mp3> python3 build_reveal.py <ra>`).
+  Mỗi click: 1 câu hiện (Wipe từ trái, cả khung + số + chữ) và mp3 chạy cùng lúc; sau đó bấm vào câu để nghe lại (vùng bấm trong suốt `Replay question n`).
+- Muốn thay giọng: chỉ cần thay `q1.mp3..q5.mp3` rồi chạy lại script (độ dài mp3 tự đo).
+- Google AI Studio: web không vào được từ môi trường cloud này, và khoá API Gemini không lưu được qua `request_credential` (header `x-goog-api-key` bị từ chối).
+  Nên mặc định dùng giọng offline (`gen_voice_offline.sh`, festival slt, Mỹ nữ). Thầy/cô có thể tạo 5 file mp3 trong AI Studio rồi gửi để thay vào.
