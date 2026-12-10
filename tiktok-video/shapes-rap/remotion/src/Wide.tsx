@@ -1,6 +1,6 @@
-import React, {useEffect, useState} from 'react';
+import React, {createContext, useContext, useEffect, useState} from 'react';
 import {
-  AbsoluteFill, Img, staticFile, useCurrentFrame, interpolate, spring, Easing,
+  AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame, interpolate, spring, Easing,
   delayRender, continueRender, random,
 } from 'remotion';
 
@@ -48,6 +48,12 @@ const useFonts = () => {
 const HEAD = "Baloo2, 'Noto Color Emoji', sans-serif";
 const BODY = "BVP, 'Noto Color Emoji', sans-serif";
 const NAVY = '#1b2463';
+
+/* ================= LANGUAGE ================= */
+// 'envi' = English + Vietnamese, 'en' = English only (no Vietnamese text anywhere)
+export type Lang = 'en' | 'envi';
+const LangCtx = createContext<Lang>('envi');
+const useVi = () => useContext(LangCtx) === 'envi';
 
 /* ================= HELPERS ================= */
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -450,6 +456,7 @@ const ShotCard: React.FC<{shot: Shot; next?: Shot}> = ({shot, next}) => {
 /* ================= HEADER (side columns + chip) ================= */
 const Header: React.FC = () => {
   const f = useF();
+  const vi = useVi();
   const appear = pop(f, bf(5), 13, 150);
   if (f < bf(4.5) || f > bf(END_BEAT) + 6) return null;
   const out = interpolate(f, [bf(END_BEAT) - 4, bf(END_BEAT) + 4], [1, 0], clamp);
@@ -501,7 +508,7 @@ const Header: React.FC = () => {
           <ShapeIcon kind={key} size={62} fill={sec.color} stroke={NAVY} sw={5} style={{transform: `rotate(${Math.sin(f / 12) * 8}deg)`}} />
           <div style={{display: 'flex', flexDirection: 'column'}}>
             <div style={{fontFamily: HEAD, fontSize: 54, color: sec.color, lineHeight: 0.95, ...outline(3, NAVY)}}>{sec.name}</div>
-            <div style={{fontFamily: BODY, fontWeight: 600, fontSize: 24, color: NAVY, lineHeight: 1.2}}>{sec.vi}</div>
+            {vi && <div style={{fontFamily: BODY, fontWeight: 600, fontSize: 24, color: NAVY, lineHeight: 1.2}}>{sec.vi}</div>}
           </div>
         </div>
       </div>
@@ -529,6 +536,7 @@ const LINES: {words: Word[]; vi: string; sec: SecKey}[] = [
 
 const Lyrics: React.FC = () => {
   const f = useF();
+  const vi = useVi();
   const k = LINES.findIndex((_, i) => f >= bf(lineBeat(i)) - (i === 0 ? 1 : 7) && f < bf(lineBeat(i + 1)) - 4);
   if (k < 0) return null;
   const L = LINES[k];
@@ -540,7 +548,7 @@ const Lyrics: React.FC = () => {
   const chars = L.words.map((w) => w[1]).join(' ').length;
   return (
     <>
-      <div style={{position: 'absolute', left: 60, top: 862, width: 1800, height: 112, display: 'flex',
+      <div style={{position: 'absolute', left: 60, top: vi ? 862 : 905, width: 1800, height: 112, display: 'flex',
         alignItems: 'center', justifyContent: 'center',
         transform: `translateY(${(1 - inP) * 60 - outP * 40}px)`, opacity: Math.min(1, inP * 1.5) * (1 - outP)}}>
         <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'baseline', columnGap: 30, rowGap: 0, maxWidth: 1800, flexWrap: 'nowrap'}}>
@@ -561,12 +569,12 @@ const Lyrics: React.FC = () => {
           })}
         </div>
       </div>
-      <div style={{position: 'absolute', left: 60, top: 986, width: 1800, display: 'flex', justifyContent: 'center',
+      {vi && <div style={{position: 'absolute', left: 60, top: 986, width: 1800, display: 'flex', justifyContent: 'center',
         opacity: interpolate(f, [s0 + 4, s0 + 12], [0, 1], clamp) * (1 - outP),
         transform: `translateY(${(1 - inP) * 30}px)`}}>
         <div style={{fontFamily: BODY, fontWeight: 600, fontSize: 36, color: '#fff', background: 'rgba(27,36,99,0.82)',
           padding: '8px 30px', borderRadius: 40, lineHeight: 1.25, textAlign: 'center'}}>{L.vi}</div>
-      </div>
+      </div>}
     </>
   );
 };
@@ -574,6 +582,7 @@ const Lyrics: React.FC = () => {
 /* ================= INTRO ================= */
 const Intro: React.FC = () => {
   const f = useF();
+  const vi = useVi();
   const end = bf(6);
   if (f > end + 8) return null;
   const out = lerp(f, [end - 9, end], [0, 1], Easing.in(Easing.cubic));
@@ -617,7 +626,7 @@ const Intro: React.FC = () => {
         return (
           <div style={{position: 'absolute', top: 790, width: 1920, display: 'flex', justifyContent: 'center', opacity: p}}>
             <div style={{fontFamily: BODY, fontWeight: 800, fontSize: 52, color: '#fff', background: NAVY, padding: '14px 40px',
-              borderRadius: 60, transform: `translateY(${(1 - p) * 40}px)`}}>Học hình học bằng tiếng Anh ✨</div>
+              borderRadius: 60, transform: `translateY(${(1 - p) * 40}px)`}}>{vi ? 'Học hình học bằng tiếng Anh ✨' : 'Let\'s learn shapes! ✨'}</div>
           </div>
         );
       })()}
@@ -652,6 +661,7 @@ const Confetti: React.FC<{from: number; seed: string}> = ({from, seed}) => {
 /* ================= END CARD ================= */
 const EndCard: React.FC = () => {
   const f = useF();
+  const vi = useVi();
   const t0 = bf(END_BEAT) - 4;
   if (f < t0) return null;
   const p = pop(f, t0, 13, 140);
@@ -670,8 +680,8 @@ const EndCard: React.FC = () => {
               ...outline(6, NAVY), transform: `scale(${q}) rotate(${(1 - q) * -25}deg)`}}>{w}</span>;
           })}
         </div>
-        <div style={{fontFamily: BODY, fontWeight: 600, fontSize: 30, color: NAVY, textAlign: 'center', opacity: 0.7}}>Toán thật vui!</div>
-        <div style={{fontFamily: BODY, fontWeight: 600, fontSize: 38, color: NAVY, textAlign: 'center', marginTop: 8}}>Ôn lại 4 hình nhé:</div>
+        {vi && <div style={{fontFamily: BODY, fontWeight: 600, fontSize: 30, color: NAVY, textAlign: 'center', opacity: 0.7}}>Toán thật vui!</div>}
+        <div style={{fontFamily: BODY, fontWeight: 600, fontSize: 38, color: NAVY, textAlign: 'center', marginTop: 8}}>{vi ? 'Ôn lại 4 hình nhé:' : 'Let\'s review the 4 shapes:'}</div>
         <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 22, marginTop: 30}}>
           {items.map((k, i) => {
             const q = pop(f, t0 + 8 + i * 5, 9, 200);
@@ -680,14 +690,14 @@ const EndCard: React.FC = () => {
                 background: SECS[k].bg[0], border: `6px solid ${SECS[k].color}`, transform: `scale(${q})`}}>
                 <ShapeIcon kind={k} size={110} fill={SECS[k].color} stroke={NAVY} sw={4} />
                 <div style={{fontFamily: HEAD, fontSize: k === 'para' ? 36 : 50, color: NAVY, lineHeight: 1}}>{SECS[k].name.toLowerCase()}</div>
-                <div style={{fontFamily: BODY, fontWeight: 600, fontSize: 30, color: NAVY, opacity: 0.85}}>{SECS[k].vi}</div>
+                {vi && <div style={{fontFamily: BODY, fontWeight: 600, fontSize: 30, color: NAVY, opacity: 0.85}}>{SECS[k].vi}</div>}
               </div>
             );
           })}
         </div>
         <div style={{marginTop: 36, textAlign: 'center', fontFamily: BODY, fontWeight: 800, fontSize: 46, color: '#fff',
           background: 'linear-gradient(90deg,#ff2f86,#7b32ff)', borderRadius: 34, padding: '18px 20px', lineHeight: 1.25}}>
-          Cô giáo tiếng Anh thích A.I <span style={{fontWeight: 600, fontSize: 38, opacity: 0.95}}> • Follow để học thêm nhé! 💖</span>
+          Cô giáo tiếng Anh thích A.I <span style={{fontWeight: 600, fontSize: 38, opacity: 0.95}}>{vi ? ' • Follow để học thêm nhé! 💖' : ' • Follow for more! 💖'}</span>
         </div>
       </div>
     </AbsoluteFill>
@@ -715,7 +725,7 @@ export const Main: React.FC = () => {
 };
 
 /* ================= THUMBNAIL ================= */
-export const Thumb: React.FC = () => {
+export const Thumb: React.FC<{lang?: Lang}> = ({lang = 'envi'}) => {
   useFonts();
   const kinds: SecKey[] = ['circle', 'triangle', 'square', 'para'];
   return (
@@ -738,9 +748,30 @@ export const Thumb: React.FC = () => {
       </div>
       <div style={{position: 'absolute', left: 70, top: 860}}>
         <div style={{fontFamily: BODY, fontWeight: 800, fontSize: 60, color: '#fff', background: NAVY, padding: '16px 44px', borderRadius: 60}}>
-          Học hình học bằng tiếng Anh ✨
+          {lang === 'envi' ? 'Học hình học bằng tiếng Anh ✨' : 'Learn shapes in English ✨'}
         </div>
       </div>
     </AbsoluteFill>
+  );
+};
+
+/* ================= COVER (thumbnail as the opening frame) ================= */
+export const COVER = 30; // 1 s in 30-fps units
+export const WithCover: React.FC<{lang: Lang}> = ({lang}) => {
+  const f = useCurrentFrame() / K;
+  const out = interpolate(f, [COVER - 8, COVER + 6], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)});
+  const flash = interpolate(f, [COVER - 2, COVER, COVER + 8], [0, 0.6, 0], clamp);
+  return (
+    <LangCtx.Provider value={lang}>
+    <AbsoluteFill>
+      <Sequence from={COVER * K}><Main /></Sequence>
+      {f < COVER + 7 && (
+        <AbsoluteFill style={{opacity: 1 - out, transform: `scale(${1 + f * 0.0012 + out * 0.25}) rotate(${out * 4}deg)`}}>
+          <Thumb lang={lang} />
+        </AbsoluteFill>
+      )}
+      <AbsoluteFill style={{background: '#fff', opacity: flash, pointerEvents: 'none'}} />
+    </AbsoluteFill>
+    </LangCtx.Provider>
   );
 };

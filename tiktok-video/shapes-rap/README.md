@@ -3,7 +3,7 @@
 Video rap/hát theo beat "Twinkle Twinkle Little Star" để học tên các hình học bằng tiếng Anh
 (circle, triangle, square, parallelogram). Phụ đề karaoke sáng từng chữ đúng nhịp, kèm nghĩa tiếng Việt.
 
-Bản 16:9 dùng đúng lời bài hát cô giáo gửi. Bản 9:16 cũ còn dùng lời Claude tự viết, chưa cập nhật.
+Bản 16:9 dùng đúng lời bài hát cô giáo gửi, xuất 2 bản: `out/ShapesRap_16x9_TA.mp4` (chỉ tiếng Anh) và `out/ShapesRap_16x9_AnhViet.mp4` (Anh – Việt), mỗi bản có 1 giây thumbnail mở đầu và ảnh bìa. Bản 9:16 cũ còn dùng lời Claude tự viết, chưa cập nhật.
 
 ## Lời bài hát (1 câu = 1 câu nhạc Twinkle ≈ 5,9 giây)
 
@@ -28,7 +28,8 @@ Mỗi câu hát trên 7 nốt giai điệu Twinkle (mỗi nốt = 2 phách, nố
 ```bash
 cd remotion && npm install
 node stills.mjs Main 5 18 33   # xem thử vài khung hình (giây)
-node render.mjs Wide           # bản 16:9 (src/Wide.tsx)
+node render.mjs Wide           # bản 16:9 Anh – Việt (src/Wide.tsx)
+node render.mjs WideEN         # bản 16:9 chỉ tiếng Anh
 node render.mjs Main           # bản 9:16 (src/Video.tsx)
 ```
 
