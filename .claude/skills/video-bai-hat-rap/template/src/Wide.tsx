@@ -654,7 +654,7 @@ const EndCard: React.FC = () => {
   return (
     <AbsoluteFill style={{opacity: fadeOut}}>
       <AbsoluteFill style={{background: 'rgba(27,36,99,0.35)', opacity: p}} />
-      <div style={{position: 'absolute', left: 260, top: 110, width: 1400, borderRadius: 56, background: '#fff',
+      <div style={{position: 'absolute', left: 260, top: 290, width: 1400, borderRadius: 56, background: '#fff',
         boxShadow: '0 30px 70px rgba(27,36,99,0.45)', padding: '44px 50px 50px',
         transform: `translateY(${(1 - p) * 1200}px) rotate(${(1 - p) * 8}deg)`}}>
         <div style={{display: 'flex', justifyContent: 'center', gap: 34}}>
@@ -678,10 +678,6 @@ const EndCard: React.FC = () => {
               </div>
             );
           })}
-        </div>
-        <div style={{marginTop: 36, textAlign: 'center', fontFamily: BODY, fontWeight: 800, fontSize: 46, color: '#fff',
-          background: 'linear-gradient(90deg,#ff2f86,#7b32ff)', borderRadius: 34, padding: '18px 20px', lineHeight: 1.25}}>
-          Cô giáo tiếng Anh thích A.I <span style={{fontWeight: 600, fontSize: 38, opacity: 0.95}}>{vi ? ' • Follow để học thêm nhé! 💖' : ' • Follow for more! 💖'}</span>
         </div>
       </div>
     </AbsoluteFill>

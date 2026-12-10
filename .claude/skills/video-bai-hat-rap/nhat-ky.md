@@ -13,3 +13,4 @@ Mỗi video hoàn thành được ghi thêm một mục ở cuối file (tự đ
   - Xuất **2 bản: TA (chỉ tiếng Anh) và Anh – Việt**.
   - Mạng chặn huggingface.co nên không chạy được whisper để kiểm tra giọng trong file nhạc → phải hỏi cô.
   - Cô **chọn bản TA** và yêu cầu **bỏ cột 4 hình bên trái** (thừa, rối) → đã bỏ khỏi template.
+  - Cô yêu cầu **bỏ dòng "Cô giáo tiếng Anh thích A.I • Follow…" ở màn kết** → đã bỏ khỏi template.

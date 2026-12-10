@@ -10,6 +10,7 @@ Luôn trả lời bằng **tiếng Việt**, giải thích rõ, dễ hiểu.
 
 ## Mặc định (đã được cô chốt)
 - **Khổ 16:9, 1920×1080, 60 fps**, chỉ xuất **bản tiêu chuẩn** (~25 MB/phút, H.264 + AAC). **Không làm bản nhẹ**, trừ khi cô yêu cầu.
+- **Màn kết không có dòng tên kênh / "Follow"** (cô đã yêu cầu bỏ): chỉ có lời kết (ví dụ "Maths is fun!") và ô ôn lại các từ.
 - **Không có cột 4 hình bên trái** (cô đã yêu cầu bỏ). Chỉ giữ thẻ tên phần ở góc ảnh và logo + cột nhạc bên phải.
 - **Hỏi cô cần bản nào; nếu cô không nói thì xuất 2 bản:**
   - **Bản TA** (`WideEN`, file `<ten>_16x9_TA.mp4`): chỉ tiếng Anh, không còn chữ tiếng Việt nào. Phụ đề hạ xuống giữa vùng trống dưới ảnh; tên kênh giữ nguyên vì là tên riêng.
