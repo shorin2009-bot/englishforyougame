@@ -468,23 +468,7 @@ const Header: React.FC = () => {
   const pulse = beatPulse(f);
   return (
     <div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, opacity: out}}>
-      {/* left column: the 4 shapes, current one big */}
-      <div style={{position: 'absolute', left: 0, top: 120, width: 228, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26,
-        transform: `translateX(${(1 - appear) * -260}px)`}}>
-        {order.map((k) => {
-          const idx = SEC_STARTS.findIndex((x) => x[1] === k);
-          const done = idx <= si;
-          const cur = SEC_STARTS[si][1] === k || key === 'all';
-          const big = SEC_STARTS[si][1] === k;
-          return (
-            <div key={k} style={{display: 'flex', flexDirection: 'column', alignItems: 'center',
-              transform: `scale(${big ? 1.12 + 0.12 * pulse : key === 'all' ? 1 + 0.08 * pulse : 0.85})`, opacity: done || cur ? 1 : 0.75}}>
-              <ShapeIcon kind={k} size={96} fill={done ? SECS[k].color : 'rgba(255,255,255,0.4)'} stroke={done ? NAVY : '#fff'} sw={5} />
-              <div style={{fontFamily: HEAD, fontSize: k === 'para' ? 19 : 26, color: NAVY, opacity: done ? 1 : 0.55, lineHeight: 1.1, marginTop: 4}}>{SECS[k].name.toLowerCase()}</div>
-            </div>
-          );
-        })}
-      </div>
+      {/* (left shape column removed at the teacher's request) */}
       {/* right column: logo + beat equalizer */}
       <div style={{position: 'absolute', left: 1692, top: 150, width: 228, display: 'flex', flexDirection: 'column', alignItems: 'center',
         transform: `translateX(${(1 - appear) * 260}px)`}}>

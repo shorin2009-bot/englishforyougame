@@ -10,7 +10,8 @@ Luôn trả lời bằng **tiếng Việt**, giải thích rõ, dễ hiểu.
 
 ## Mặc định (đã được cô chốt)
 - **Khổ 16:9, 1920×1080, 60 fps**, chỉ xuất **bản tiêu chuẩn** (~25 MB/phút, H.264 + AAC). **Không làm bản nhẹ**, trừ khi cô yêu cầu.
-- **Luôn xuất 2 bản:**
+- **Không có cột 4 hình bên trái** (cô đã yêu cầu bỏ). Chỉ giữ thẻ tên phần ở góc ảnh và logo + cột nhạc bên phải.
+- **Hỏi cô cần bản nào; nếu cô không nói thì xuất 2 bản:**
   - **Bản TA** (`WideEN`, file `<ten>_16x9_TA.mp4`): chỉ tiếng Anh, không còn chữ tiếng Việt nào. Phụ đề hạ xuống giữa vùng trống dưới ảnh; tên kênh giữ nguyên vì là tên riêng.
   - **Bản Anh – Việt** (`Wide`, file `<ten>_16x9_AnhViet.mp4`): có nghĩa tiếng Việt dưới mỗi câu và trên thẻ tên phần.
   - Ngôn ngữ chọn qua prop `lang: 'en' | 'envi'` (React context `LangCtx` + hook `useVi()` trong `Wide.tsx`). Chữ tiếng Việt mới thêm vào đâu thì phải bọc `vi && …`.
@@ -57,6 +58,6 @@ Khi cô duyệt hoặc khi đã giao bản cuối:
 ## Kỹ thuật đã chạy ổn
 - Remotion 4 + `/usr/bin/google-chrome`, concurrency 4, render 60 fps (K = 2, mọi mốc thời gian tính theo đơn vị 30 fps), crf 17, rồi nén 2-pass ở 2950k.
 - Font: Baloo 2 (tiêu đề, phụ đề) + Be Vietnam Pro (tiếng Việt), nạp bằng FontFace + delayRender. Emoji dùng Noto Color Emoji.
-- Bố cục 16:9: ảnh 1464×835 ở giữa (y 22–857); cột trái là 4 hình học, hình đang học được phóng to; cột phải là logo + cột nhạc nhảy theo beat; thẻ tên phần ở góc trên trái ảnh; phụ đề một dòng 82–90 px ở y≈862, nghĩa tiếng Việt ở y≈986.
+- Bố cục 16:9: ảnh 1464×835 ở giữa (y 22–857); không có cột trái; cột phải là logo + cột nhạc nhảy theo beat; thẻ tên phần ở góc trên trái ảnh; phụ đề một dòng 82–90 px ở y≈862, nghĩa tiếng Việt ở y≈986.
 - Chuyển cảnh: mở theo hình dạng của phần đang học (clip-path), trượt ngang giữa các ảnh cùng phần, chớp trắng nhẹ đúng phách.
 - Âm thanh chuẩn hóa loudnorm I=-14, TP=-1.5.
