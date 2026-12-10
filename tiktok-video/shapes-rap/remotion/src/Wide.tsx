@@ -81,7 +81,7 @@ const SECS: Record<SecKey, {name: string; vi: string; color: string; key: string
   para: {name: 'PARALLELOGRAM', vi: 'hình bình hành', color: '#7b32ff', key: '#c59bff', bg: ['#bdf7a6', '#8ee8dc', '#bfa8ff']},
   all: {name: 'SHAPES', vi: 'các hình học', color: '#ff2f86', key: '#ff7ab6', bg: ['#ffe07a', '#9ee6ff', '#ffa6cf']},
 };
-const SEC_STARTS: [number, SecKey][] = [[6, 'circle'], [38, 'triangle'], [70, 'square'], [102, 'para'], [150, 'all']];
+const SEC_STARTS: [number, SecKey][] = [[6, 'circle'], [22, 'triangle'], [38, 'circle'], [54, 'triangle'], [70, 'square'], [102, 'para'], [150, 'all']];
 const secAt = (f: number) => {
   let idx = 0;
   SEC_STARTS.forEach(([b], i) => { if (f >= bf(b) - 4) idx = i; });
@@ -161,44 +161,65 @@ type Ov =
 type Trans = 'circle' | 'tri' | 'square' | 'para' | 'star' | 'swipe';
 type Shot = {img: number; sec: SecKey; sb: number; eb: number; inT: Trans; cam: [number, number, number, number][]; ov: Ov[]};
 
+// one picture per sung line (line k starts on beat 6 + 16k)
 const SHOTS: Shot[] = [
-  {img: 2, sec: 'circle', sb: 6, eb: 38, inT: 'circle',
-    cam: [[0, 836, 470, 1.0], [14, 836, 470, 1.05], [16.5, 1000, 330, 1.22], [32, 1000, 330, 1.26]],
+  // 1. A circle is round, round, round!
+  {img: 2, sec: 'circle', sb: 6, eb: 22, inT: 'circle',
+    cam: [[0, 836, 470, 1.0], [16, 836, 470, 1.05]],
     ov: [
-      {type: 'spin', t: 8, x: 836, y: 466, r: 268},
-      {type: 'ring', t: 17, x: 515, y: 150, r: 108},
-      {type: 'ring', t: 21, x: 1138, y: 137, r: 118},
-      {type: 'ring', t: 25, x: 1450, y: 262, r: 132},
-      {type: 'burst', t: 28, x: 870, y: 470},
+      {type: 'spin', t: 2, x: 836, y: 466, r: 268},
+      {type: 'burst', t: 8, x: 836, y: 466},
+      {type: 'burst', t: 10, x: 836, y: 466},
+      {type: 'burst', t: 12, x: 836, y: 466},
     ]},
-  {img: 7, sec: 'triangle', sb: 38, eb: 70, inT: 'tri',
-    cam: [[0, 836, 470, 1.0], [32, 836, 470, 1.05]],
+  // 2. A triangle has three sides!
+  {img: 7, sec: 'triangle', sb: 22, eb: 38, inT: 'tri',
+    cam: [[0, 836, 470, 1.0], [16, 836, 470, 1.05]],
     ov: [
-      {type: 'ring', t: 8, x: 605, y: 330, r: 66},
-      {type: 'ring', t: 10, x: 1080, y: 346, r: 66},
+      {type: 'ring', t: 10, x: 605, y: 330, r: 66},
+      {type: 'ring', t: 11, x: 1080, y: 346, r: 66},
       {type: 'ring', t: 12, x: 835, y: 815, r: 66},
-      {type: 'trace', t0: 16, t1: 21, pts: [[828, 250], [1114, 700], [541, 700], [828, 250]], color: '#ffffff'},
-      {type: 'burst', t: 28, x: 828, y: 250},
     ]},
+  // 3. A circle is round, round, round!  (ball, clock, donut are round too)
+  {img: 2, sec: 'circle', sb: 38, eb: 54, inT: 'circle',
+    cam: [[0, 836, 470, 1.0], [6, 836, 470, 1.04], [8, 1000, 330, 1.2], [16, 1000, 330, 1.24]],
+    ov: [
+      {type: 'ring', t: 8, x: 515, y: 150, r: 108},
+      {type: 'ring', t: 10, x: 1138, y: 137, r: 118},
+      {type: 'ring', t: 12, x: 1450, y: 262, r: 132},
+    ]},
+  // 4. A triangle has three sides!
+  {img: 7, sec: 'triangle', sb: 54, eb: 70, inT: 'tri',
+    cam: [[0, 836, 470, 1.0], [16, 836, 470, 1.05]],
+    ov: [
+      {type: 'trace', t0: 2, t1: 8, pts: [[828, 250], [1114, 700], [541, 700], [828, 250]], color: '#ffffff'},
+      {type: 'ring', t: 10, x: 605, y: 330, r: 66},
+      {type: 'ring', t: 11, x: 1080, y: 346, r: 66},
+      {type: 'ring', t: 12, x: 835, y: 815, r: 66},
+      {type: 'burst', t: 13, x: 828, y: 250},
+    ]},
+  // 5. A square has four equal sides,
   {img: 5, sec: 'square', sb: 70, eb: 86, inT: 'square',
     cam: [[0, 836, 470, 1.0], [16, 836, 470, 1.05]],
     ov: [
-      {type: 'ring', t: 4, x: 840, y: 105, r: 60},
-      {type: 'ring', t: 5, x: 1165, y: 425, r: 60},
-      {type: 'ring', t: 6, x: 840, y: 812, r: 60},
-      {type: 'ring', t: 7, x: 530, y: 425, r: 60},
-      {type: 'trace', t0: 8, t1: 12, pts: [[611, 245], [1070, 245], [1070, 688], [611, 688], [611, 245]], color: '#ffffff'},
+      {type: 'ring', t: 8, x: 840, y: 105, r: 60},
+      {type: 'ring', t: 9, x: 1165, y: 425, r: 60},
+      {type: 'ring', t: 10, x: 840, y: 812, r: 60},
+      {type: 'ring', t: 11, x: 530, y: 425, r: 60},
+      {type: 'trace', t0: 12, t1: 15, pts: [[611, 245], [1070, 245], [1070, 688], [611, 688], [611, 245]], color: '#ffffff'},
     ]},
+  // 6. It has four right angles, too.
   {img: 3, sec: 'square', sb: 86, eb: 102, inT: 'swipe',
-    cam: [[0, 836, 470, 1.0], [6.5, 840, 480, 1.04], [8.5, 850, 490, 1.32], [16, 850, 490, 1.36]],
+    cam: [[0, 836, 470, 1.0], [7, 840, 480, 1.04], [9, 850, 490, 1.3], [16, 850, 490, 1.34]],
     ov: [
-      {type: 'ring', t: 0, x: 655, y: 297, r: 52},
-      {type: 'ring', t: 1, x: 1040, y: 297, r: 52},
-      {type: 'ring', t: 2, x: 1040, y: 680, r: 52},
-      {type: 'ring', t: 3, x: 655, y: 680, r: 52},
-      {type: 'ring', t: 8, x: 850, y: 490, r: 125},
-      {type: 'burst', t: 10, x: 850, y: 490},
+      {type: 'ring', t: 4, x: 655, y: 297, r: 52},
+      {type: 'ring', t: 5, x: 1040, y: 297, r: 52},
+      {type: 'ring', t: 6, x: 1040, y: 680, r: 52},
+      {type: 'ring', t: 7, x: 655, y: 680, r: 52},
+      {type: 'ring', t: 9, x: 850, y: 490, r: 125},
+      {type: 'burst', t: 12, x: 850, y: 490},
     ]},
+  // 7. Parallelograms have four sides,
   {img: 6, sec: 'para', sb: 102, eb: 118, inT: 'para',
     cam: [[0, 836, 470, 1.0], [16, 836, 470, 1.05]],
     ov: [
@@ -208,24 +229,27 @@ const SHOTS: Shot[] = [
       {type: 'ring', t: 11.4, x: 800, y: 718, r: 64},
       {type: 'ring', t: 12.1, x: 540, y: 440, r: 64},
     ]},
-  {img: 1, sec: 'para', sb: 118, eb: 134, inT: 'swipe',
+  // 8. Opposite sides match in length.
+  {img: 4, sec: 'para', sb: 118, eb: 134, inT: 'swipe',
     cam: [[0, 836, 470, 1.0], [16, 836, 470, 1.04]],
     ov: [
-      {type: 'trace', t0: 3, t1: 6, pts: [[676, 303], [1168, 303]], color: '#ffffff'},
-      {type: 'trace', t0: 3, t1: 6, pts: [[527, 572], [1022, 572]], color: '#ffffff'},
-      {type: 'trace', t0: 8, t1: 11, pts: [[527, 572], [676, 303]], color: '#ffffff'},
-      {type: 'trace', t0: 8, t1: 11, pts: [[1022, 572], [1168, 303]], color: '#ffffff'},
+      {type: 'ring', t: 6, x: 903, y: 244, r: 92},
+      {type: 'ring', t: 6.5, x: 818, y: 583, r: 92},
+      {type: 'ring', t: 8, x: 563, y: 380, r: 92},
+      {type: 'ring', t: 8.5, x: 1170, y: 407, r: 92},
+      {type: 'box', t: 12, x0: 430, y0: 650, x1: 1245, y1: 745},
+    ]},
+  // 9. Each pair is parallel, too,
+  {img: 1, sec: 'para', sb: 134, eb: 150, inT: 'swipe',
+    cam: [[0, 836, 470, 1.0], [16, 836, 470, 1.04]],
+    ov: [
+      {type: 'trace', t0: 2, t1: 5, pts: [[676, 303], [1168, 303]], color: '#ffffff'},
+      {type: 'trace', t0: 2, t1: 5, pts: [[527, 572], [1022, 572]], color: '#ffffff'},
+      {type: 'trace', t0: 6, t1: 9, pts: [[527, 572], [676, 303]], color: '#ffffff'},
+      {type: 'trace', t0: 6, t1: 9, pts: [[1022, 572], [1168, 303]], color: '#ffffff'},
       {type: 'box', t: 12, x0: 428, y0: 630, x1: 1250, y1: 765},
     ]},
-  {img: 4, sec: 'para', sb: 134, eb: 150, inT: 'swipe',
-    cam: [[0, 836, 470, 1.0], [16, 836, 470, 1.04]],
-    ov: [
-      {type: 'ring', t: 3, x: 903, y: 244, r: 92},
-      {type: 'ring', t: 3.5, x: 818, y: 583, r: 92},
-      {type: 'ring', t: 5, x: 563, y: 380, r: 92},
-      {type: 'ring', t: 5.5, x: 1170, y: 407, r: 92},
-      {type: 'box', t: 8, x0: 430, y0: 650, x1: 1245, y1: 745},
-    ]},
+  // 10. Now you know these shapes so well!
   {img: 8, sec: 'all', sb: 150, eb: 166, inT: 'star',
     cam: [[0, 836, 470, 1.0], [16, 836, 470, 1.05]],
     ov: [
@@ -487,17 +511,20 @@ const Header: React.FC = () => {
 
 /* ================= LYRICS (karaoke) ================= */
 type Word = [number, string, number?];
+// the teacher's lyrics: 1 line = 1 "Twinkle" melody line (7 notes, 2 beats each)
+const CIRCLE_LINE: Word[] = [[0, 'A'], [2, 'circle', 1], [6, 'is'], [8, 'round,', 1], [10, 'round,', 1], [12, 'round!', 1]];
+const TRI_LINE: Word[] = [[0, 'A'], [2, 'triangle', 1], [8, 'has'], [10, 'three', 1], [12, 'sides!', 1]];
 const LINES: {words: Word[]; vi: string; sec: SecKey}[] = [
-  {sec: 'circle', words: [[0, 'Circle,', 1], [4, 'circle,', 1], [8, 'round'], [10, 'and'], [12, 'round!']], vi: 'Hình tròn, hình tròn, tròn xoay tròn'},
-  {sec: 'circle', words: [[0, 'A'], [1, 'ball,', 1], [4, 'a'], [5, 'clock,', 1], [8, 'a'], [9, 'donut', 1], [12, '— round!']], vi: 'Quả bóng, đồng hồ, bánh donut — đều tròn!'},
-  {sec: 'triangle', words: [[0, 'Triangle,', 1], [4, 'triangle:', 1], [8, 'one,'], [10, 'two,'], [12, 'three!']], vi: 'Hình tam giác: một, hai, ba!'},
-  {sec: 'triangle', words: [[0, 'Three', 1], [2, 'straight', 1], [4, 'sides —', 1], [6, 'easy'], [9, 'as'], [10, 'can'], [12, 'be!']], vi: 'Ba cạnh thẳng — dễ ợt luôn!'},
-  {sec: 'square', words: [[0, 'Square!', 1], [2, 'Four'], [4, 'equal', 1], [8, 'sides,', 1], [10, 'you'], [12, 'see?']], vi: 'Hình vuông! Bốn cạnh bằng nhau đó!'},
-  {sec: 'square', words: [[0, 'Four'], [2, 'right', 1], [4, 'angles —', 1], [8, 'ninety', 1], [10, 'degrees!', 1]], vi: 'Bốn góc vuông — chín mươi độ!'},
-  {sec: 'para', words: [[0, 'A'], [1, 'parallelogram', 1], [8, 'has'], [10, 'four'], [12, 'sides,', 1]], vi: 'Hình bình hành có bốn cạnh'},
-  {sec: 'para', words: [[0, 'Each'], [1, 'pair'], [2, 'of'], [3, 'opposite', 1], [6, 'sides', 1], [7, 'is'], [8, 'parallel!', 1]], vi: 'Mỗi cặp cạnh đối song song với nhau!'},
-  {sec: 'para', words: [[0, 'Opposite', 1], [4, 'sides', 1], [6, 'are'], [8, 'equal!', 1]], vi: 'Các cạnh đối bằng nhau!'},
-  {sec: 'all', words: [[0, 'Now'], [2, 'you'], [4, 'know'], [6, 'these'], [8, 'shapes', 1], [10, 'so'], [12, 'well!', 1]], vi: 'Giờ em đã thuộc các hình rồi nhé!'},
+  {sec: 'circle', words: CIRCLE_LINE, vi: 'Hình tròn thì tròn, tròn, tròn!'},
+  {sec: 'triangle', words: TRI_LINE, vi: 'Hình tam giác có ba cạnh!'},
+  {sec: 'circle', words: CIRCLE_LINE, vi: 'Hình tròn thì tròn, tròn, tròn!'},
+  {sec: 'triangle', words: TRI_LINE, vi: 'Hình tam giác có ba cạnh!'},
+  {sec: 'square', words: [[0, 'A'], [2, 'square', 1], [4, 'has'], [6, 'four', 1], [8, 'equal', 1], [12, 'sides,', 1]], vi: 'Hình vuông có bốn cạnh bằng nhau,'},
+  {sec: 'square', words: [[0, 'It'], [2, 'has'], [4, 'four', 1], [6, 'right', 1], [8, 'angles,', 1], [12, 'too.']], vi: 'Nó còn có bốn góc vuông nữa.'},
+  {sec: 'para', words: [[0, 'Parallelograms', 1], [8, 'have'], [10, 'four', 1], [12, 'sides,', 1]], vi: 'Hình bình hành có bốn cạnh,'},
+  {sec: 'para', words: [[0, 'Opposite', 1], [6, 'sides', 1], [8, 'match', 1], [10, 'in'], [12, 'length.', 1]], vi: 'Các cạnh đối dài bằng nhau.'},
+  {sec: 'para', words: [[0, 'Each'], [2, 'pair', 1], [4, 'is'], [6, 'parallel,', 1], [12, 'too,']], vi: 'Mỗi cặp cạnh đối còn song song,'},
+  {sec: 'all', words: [[0, 'Now'], [2, 'you'], [4, 'know'], [6, 'these'], [8, 'shapes', 1], [10, 'so'], [12, 'well!', 1]], vi: 'Giờ em đã hiểu rõ các hình này rồi!'},
 ];
 
 const Lyrics: React.FC = () => {
@@ -636,8 +663,15 @@ const EndCard: React.FC = () => {
       <div style={{position: 'absolute', left: 260, top: 110, width: 1400, borderRadius: 56, background: '#fff',
         boxShadow: '0 30px 70px rgba(27,36,99,0.45)', padding: '44px 50px 50px',
         transform: `translateY(${(1 - p) * 1200}px) rotate(${(1 - p) * 8}deg)`}}>
-        <div style={{fontFamily: HEAD, fontSize: 110, color: '#ff2f86', textAlign: 'center', lineHeight: 1, ...outline(6, NAVY)}}>WELL DONE! 🎉</div>
-        <div style={{fontFamily: BODY, fontWeight: 600, fontSize: 40, color: NAVY, textAlign: 'center', marginTop: 10}}>Ôn lại 4 hình nhé:</div>
+        <div style={{display: 'flex', justifyContent: 'center', gap: 34}}>
+          {['Maths', 'is', 'fun! 🎉'].map((w, i) => {
+            const q = pop(f, bf(END_BEAT + i * 1.2), 8, 220);
+            return <span key={i} style={{display: 'inline-block', fontFamily: HEAD, fontSize: 120, lineHeight: 1, color: ['#ff2f86', '#1d63ff', '#ff6a00'][i],
+              ...outline(6, NAVY), transform: `scale(${q}) rotate(${(1 - q) * -25}deg)`}}>{w}</span>;
+          })}
+        </div>
+        <div style={{fontFamily: BODY, fontWeight: 600, fontSize: 30, color: NAVY, textAlign: 'center', opacity: 0.7}}>Toán thật vui!</div>
+        <div style={{fontFamily: BODY, fontWeight: 600, fontSize: 38, color: NAVY, textAlign: 'center', marginTop: 8}}>Ôn lại 4 hình nhé:</div>
         <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 22, marginTop: 30}}>
           {items.map((k, i) => {
             const q = pop(f, t0 + 8 + i * 5, 9, 200);
