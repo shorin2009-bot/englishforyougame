@@ -139,7 +139,7 @@ export const CloudText: React.FC<{cloud: any; T: number; s: number}> = ({cloud, 
 // ---------- ALL lyrics live inside the white speech cloud ----------
 const fitFont = (words: any[], maxW: number, maxH: number) => {
   for (let fs = 190; fs >= 40; fs -= 2) {
-    const gap = 0.3 * fs;
+    const gap = 0.42 * fs;
     let lines = 1;
     let cur = 0;
     let ok = true;
@@ -165,21 +165,21 @@ const CWord: React.FC<{w: any; fs: number; T: number; i: number}> = ({w, fs, T, 
   const {fps} = useVideoConfig();
   const f = (T - w.t) * fps;
   const visible = f >= 0;
-  const pop = visible ? spring({frame: Math.round(f), fps, config: {damping: 8, stiffness: 210, mass: 0.55}}) : 0;
+  const pop = visible ? spring({frame: Math.round(f), fps, config: {damping: 12, stiffness: 230, mass: 0.55}}) : 0;
   const k = w.k ?? 'n';
   const col = CLOUD_COLOR[k];
   const common: React.CSSProperties = {
     display: 'inline-block',
-    margin: `0 ${fs * 0.15}px`,
+    margin: `0 ${fs * 0.21}px`,
     whiteSpace: 'nowrap',
     color: col,
     opacity: visible ? 1 : 0,
     textShadow: '0 4px 0 rgba(29,43,110,.14)',
-    transform: `translateY(${(1 - pop) * 40}px) scale(${0.3 + 0.7 * pop}) rotate(${(((i * 37) % 7) - 3) * pop}deg)`,
+    transform: `translateY(${(1 - pop) * 40}px) scale(${0.3 + 0.7 * pop}) rotate(${(((i * 37) % 7) - 3) * 0.6 * pop}deg)`,
   };
   if (k === 'ved') {
     const {base, ed, tail} = splitEd(w.x);
-    const edPop = visible ? spring({frame: Math.max(0, Math.round(f - 4)), fps, config: {damping: 6, stiffness: 220, mass: 0.5}}) : 0;
+    const edPop = visible ? spring({frame: Math.max(0, Math.round(f - 4)), fps, config: {damping: 8, stiffness: 220, mass: 0.5}}) : 0;
     return (
       <span style={common}>
         {base}
