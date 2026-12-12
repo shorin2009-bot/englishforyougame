@@ -1,7 +1,7 @@
 import React from 'react';
 import {Composition} from 'remotion';
 import {RapVideo} from './RapVideo';
-import {TOTAL_FRAMES, FPS} from './data';
+import {TOTAL_FRAMES, FPS, W, H} from './data';
 import './fonts';
 
 export const Root: React.FC = () => (
@@ -10,7 +10,7 @@ export const Root: React.FC = () => (
     component={RapVideo}
     durationInFrames={TOTAL_FRAMES}
     fps={FPS}
-    width={1080}
-    height={1920}
+    width={W}
+    height={H}
   />
 );

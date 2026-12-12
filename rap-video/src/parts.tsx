@@ -77,7 +77,8 @@ export const CloudText: React.FC<{cloud: any; T: number; s: number}> = ({cloud, 
   const f = (T - step.t) * fps;
   const pop = spring({frame: Math.max(0, Math.round(f)), fps, config: {damping: 8, stiffness: 210, mass: 0.55}});
   const maxChars = Math.max(...step.lines.map((l: any) => l.x.length * (l.s ?? 1)));
-  const baseFs = Math.min(150, (cloud.w * s * 0.88) / (Math.max(maxChars, 3) * 0.5));
+  const lineSum = step.lines.reduce((a: number, l: any) => a + (l.s ?? 1), 0);
+  const baseFs = Math.min(190, (cloud.w * s * 0.88) / (Math.max(maxChars, 3) * 0.5), (cloud.h * s * 0.78) / (lineSum * 0.95));
   const hasEd = step.lines.some((l: any) => l.k === 'ved');
   const bob = Math.sin(T * 5) * 3;
   return (
@@ -187,12 +188,16 @@ export const LyricBlock: React.FC<{scene: any; T: number; top: number; height: n
   });
   if (idx < 0) return null;
   const line = scene.lines[idx];
+  const base = line.size ?? 120;
+  const chars = line.words.reduce((a: number, w: any) => a + w.x.length, 0);
+  const est = chars * 0.52 * base + line.words.length * 40;
+  const size = est > 1720 ? (base * 1720) / est : base;
   return (
     <div
       style={{
         position: 'absolute',
-        left: 50,
-        width: 880,
+        left: 80,
+        width: 1760,
         top,
         height,
         display: 'flex',
@@ -203,14 +208,13 @@ export const LyricBlock: React.FC<{scene: any; T: number; top: number; height: n
       }}
     >
       {line.words.map((w: any, i: number) => (
-        <Word key={`${idx}-${i}`} w={w} size={line.size ?? 120} T={T} i={i} />
+        <Word key={`${idx}-${i}`} w={w} size={size} T={T} i={i} />
       ))}
     </div>
   );
 };
 
 export const Gloss: React.FC<{scene: any; T: number}> = ({scene, T}) => {
-  const frame = useCurrentFrame();
   let idx = -1;
   scene.lines.forEach((l: any, i: number) => {
     if (T >= l.words[0].t - 0.001) idx = i;
@@ -221,30 +225,19 @@ export const Gloss: React.FC<{scene: any; T: number}> = ({scene, T}) => {
   const fs = (T - line.words[0].t) * 30;
   const o = interpolate(fs, [2, 8], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
-    <div
-      style={{
-        position: 'absolute',
-        left: 50,
-        width: 880,
-        bottom: 1920 - 1478,
-        display: 'flex',
-        justifyContent: 'center',
-        opacity: o,
-        transform: `translateY(${(1 - o) * 20}px)`,
-      }}
-    >
+    <div style={{position: 'absolute', left: 80, width: 1760, bottom: 26, display: 'flex', justifyContent: 'center', opacity: o, transform: `translateY(${(1 - o) * 16}px)`}}>
       <div
         style={{
           fontFamily: VI,
           fontWeight: 700,
-          fontSize: 38,
+          fontSize: 36,
           color: '#fff',
-          background: 'rgba(15,25,95,.78)',
-          border: '3px solid rgba(255,255,255,.55)',
+          background: 'rgba(15,25,95,.82)',
+          border: '3px solid rgba(255,255,255,.6)',
           borderRadius: 40,
-          padding: '12px 34px',
+          padding: '8px 36px',
           textAlign: 'center',
-          lineHeight: 1.25,
+          lineHeight: 1.2,
         }}
       >
         {line.gloss}
@@ -258,16 +251,31 @@ export const Equalizer: React.FC = () => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const audioData = useAudioData(staticFile('rap.wav'));
-  if (!audioData) return null;
+  if (!audioData || frame / fps >= 36.3) return null;
   const v = visualizeAudio({fps, frame, audioData, numberOfSamples: 32, optimizeFor: 'speed'});
-  const half = v.slice(1, 15);
+  const half = v.slice(1, 11);
   const bars = [...half].reverse().concat(half);
   const cols = ['#ff6fae', '#ffa24a', '#ffe14d', '#7dff6b', '#5fd4ff', '#8a7dff'];
   return (
-    <div style={{position: 'absolute', left: 42, top: 930, width: 896, height: 84, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between'}}>
+    <div
+      style={{
+        position: 'absolute',
+        right: 36,
+        top: 30,
+        width: 380,
+        height: 84,
+        padding: '8px 14px',
+        borderRadius: 30,
+        background: 'rgba(15,25,95,.55)',
+        border: '3px solid rgba(255,255,255,.7)',
+        display: 'flex',
+        alignItems: 'flex-end',
+        justifyContent: 'space-between',
+      }}
+    >
       {bars.map((a, i) => {
-        const h = 10 + 74 * Math.min(1, Math.sqrt(a) * 1.9);
-        return <div key={i} style={{width: 22, height: h, borderRadius: 11, background: cols[i % cols.length], boxShadow: '0 4px 0 rgba(20,30,100,.3)'}} />;
+        const h = 8 + 56 * Math.min(1, Math.sqrt(a) * 1.9);
+        return <div key={i} style={{width: 11, height: h, borderRadius: 6, background: cols[i % cols.length]}} />;
       })}
     </div>
   );
@@ -293,7 +301,7 @@ export const Decor: React.FC = () => {
   const items = Array.from({length: 16}).map((_, i) => {
     const seed = (i * 7919) % 1000;
     return {
-      x: ((seed * 13) % 1000) / 1000,
+      x: ((seed * 13) % 1000) / 1000 * 1.8,
       y: ((seed * 29) % 1000) / 1000,
       s: 36 + (seed % 40),
       sp: 0.4 + (seed % 5) * 0.15,
@@ -304,11 +312,11 @@ export const Decor: React.FC = () => {
   return (
     <>
       {items.map((it, i) => {
-        const yy = (((it.y + t * 0.03 * it.sp) % 1.1) - 0.05) * 1920;
+        const yy = (((it.y + t * 0.04 * it.sp) % 1.1) - 0.05) * 1080;
         const xx = it.x * 1000 + Math.sin(t * it.sp * 2 + i) * 30;
         const rot = Math.sin(t * it.sp + i) * 25;
         return (
-          <div key={i} style={{position: 'absolute', left: xx, top: 1920 - yy - 100, opacity: 0.55, transform: `rotate(${rot}deg) scale(${1 + 0.12 * beatPulse(t)})`}}>
+          <div key={i} style={{position: 'absolute', left: xx, top: 1080 - yy - 100, opacity: 0.55, transform: `rotate(${rot}deg) scale(${1 + 0.12 * beatPulse(t)})`}}>
             {it.type === 0 ? <Note c={it.c} s={it.s} /> : it.type === 1 ? <Star c={it.c} s={it.s} /> : <div style={{width: it.s * 0.5, height: it.s * 0.5, borderRadius: '50%', border: `6px solid ${it.c}`}} />}
           </div>
         );
@@ -323,22 +331,23 @@ export const Header: React.FC = () => {
   const pop = usePop(0.05, {damping: 8, stiffness: 160, mass: 0.7});
   const beat = beatPulse(t);
   return (
-    <div style={{position: 'absolute', left: 0, width: 1000, top: 178, display: 'flex', justifyContent: 'center'}}>
+    <div style={{position: 'absolute', left: 36, top: 28}}>
       <div
         style={{
+          transformOrigin: '0% 50%',
           transform: `scale(${(0.3 + 0.7 * pop) * (1 + 0.025 * beat)}) rotate(${-2 + Math.sin(t * 3) * 0.8}deg)`,
           background: 'linear-gradient(90deg,#ff4fa3,#ff9f43)',
-          border: `6px solid #fff`,
-          borderRadius: 60,
-          padding: '2px 44px 6px',
-          boxShadow: '0 10px 0 rgba(29,43,110,.45)',
+          border: `5px solid #fff`,
+          borderRadius: 50,
+          padding: '0 34px 4px',
+          boxShadow: '0 8px 0 rgba(29,43,110,.45)',
           fontFamily: FONT,
           fontWeight: 800,
-          fontSize: 74,
+          fontSize: 54,
           color: '#fff',
-          lineHeight: 1.1,
-          ...stroke(9),
-          textShadow: '0 5px 0 rgba(29,43,110,.5)',
+          lineHeight: 1.12,
+          ...stroke(7),
+          textShadow: '0 4px 0 rgba(29,43,110,.5)',
         }}
       >
         PAST SIMPLE RAP
@@ -386,8 +395,8 @@ export const Background: React.FC = () => {
       <div
         style={{
           position: 'absolute',
-          left: -900,
-          top: -400,
+          left: -480,
+          top: -900,
           width: 2880,
           height: 2880,
           background: 'repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.16) 0deg 9deg, rgba(255,255,255,0) 9deg 18deg)',
@@ -420,11 +429,11 @@ export const Transition: React.FC = () => {
     const f = frame - fs;
     if (f < -3 || f > 10) return;
     const flash = interpolate(f, [0, 2, 9], [0.0, 0.7, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-    const x = interpolate(f, [-3, 9], [-1800, 1800], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+    const x = interpolate(f, [-3, 9], [-700, 2700], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
     out = (
       <>
         <div style={{position: 'absolute', inset: 0, background: '#fff', opacity: flash}} />
-        <div style={{position: 'absolute', left: x - 220, top: -300, width: 440, height: 2600, background: cols[k % cols.length], transform: 'rotate(18deg)', opacity: 0.85}} />
+        <div style={{position: 'absolute', left: x - 220, top: -600, width: 440, height: 2400, background: cols[k % cols.length], transform: 'rotate(18deg)', opacity: 0.85}} />
       </>
     );
   });

@@ -1,6 +1,8 @@
 import timing from './timing.json';
 
 export const FPS = 30;
+export const W = 1920;
+export const H = 1080;
 export const DURATION_SEC = 40.28;
 export const TOTAL_FRAMES = Math.ceil(DURATION_SEC * FPS);
 export const BEAT = 0.64; // ~94 BPM
