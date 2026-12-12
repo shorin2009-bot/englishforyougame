@@ -3,7 +3,7 @@ import {Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} f
 import {useAudioData, visualizeAudio} from '@remotion/media-utils';
 import {CLOUD_COLOR, KIND_COLOR, NAVY, beatPulse, scenes} from './data';
 
-const FONT = "'Baloo 2', 'Be Vietnam Pro', sans-serif";
+const FONT = "'Fredoka', 'Baloo 2', sans-serif";
 export const VI = "'Be Vietnam Pro', 'Baloo 2', sans-serif";
 
 export const popAt = (T: number, startSec: number, cfg?: any) => {
@@ -136,108 +136,82 @@ export const CloudText: React.FC<{cloud: any; T: number; s: number}> = ({cloud, 
 };
 
 
-// ---------- ALL lyrics live inside the white speech cloud ----------
-const fitFont = (words: any[], maxW: number, maxH: number) => {
-  for (let fs = 190; fs >= 40; fs -= 2) {
-    const gap = 0.42 * fs;
-    let lines = 1;
-    let cur = 0;
-    let ok = true;
-    for (const w of words) {
-      const ww = w.x.length * 0.52 * fs + (w.k === 'ved' ? 0.32 * fs : 0);
-      if (ww > maxW) {
-        ok = false;
-        break;
-      }
-      if (cur === 0) cur = ww;
-      else if (cur + gap + ww <= maxW) cur += gap + ww;
-      else {
-        lines++;
-        cur = ww;
-      }
-    }
-    if (ok && lines * fs * 1.04 <= maxH) return fs;
-  }
-  return 40;
+// ---------- karaoke lyrics inside the white speech cloud ----------
+const PALE = '#aab6dc';
+const HI: Record<string, string> = {
+  n: '#1d2b6e',
+  v1: '#1572e8',
+  ved: '#ff2f7a',
+  tm: '#ff7a00',
+  em: '#ff2f7a',
 };
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-const CWord: React.FC<{w: any; fs: number; T: number; i: number}> = ({w, fs, T, i}) => {
+const KWord: React.FC<{w: any; T: number; gap: number}> = ({w, T, gap}) => {
   const {fps} = useVideoConfig();
-  const f = (T - w.t) * fps;
-  const visible = f >= 0;
-  const pop = visible ? spring({frame: Math.round(f), fps, config: {damping: 12, stiffness: 230, mass: 0.55}}) : 0;
-  const k = w.k ?? 'n';
-  const col = CLOUD_COLOR[k];
-  const common: React.CSSProperties = {
-    display: 'inline-block',
-    margin: `0 ${fs * 0.21}px`,
-    whiteSpace: 'nowrap',
-    color: col,
-    opacity: visible ? 1 : 0,
-    textShadow: '0 4px 0 rgba(29,43,110,.14)',
-    transform: `translateY(${(1 - pop) * 40}px) scale(${0.3 + 0.7 * pop}) rotate(${(((i * 37) % 7) - 3) * 0.6 * pop}deg)`,
-  };
-  if (k === 'ved') {
-    const {base, ed, tail} = splitEd(w.x);
-    const edPop = visible ? spring({frame: Math.max(0, Math.round(f - 4)), fps, config: {damping: 8, stiffness: 220, mass: 0.5}}) : 0;
-    return (
-      <span style={common}>
+  const sung = T >= w.t;
+  const active = sung && T < w.end;
+  const wipe = clamp01((T - w.t) / Math.max(0.12, Math.min(0.3, w.end - w.t)));
+  const bump = sung ? spring({frame: Math.round((T - w.t) * fps), fps, config: {damping: 11, stiffness: 260, mass: 0.5}}) : 0;
+  const relax = active ? 1 : clamp01(1 - (T - w.end) / 0.12);
+  const scale = 1 + 0.1 * bump * relax;
+  const col = HI[w.k ?? 'n'];
+  const {base, ed, tail} = w.k === 'ved' ? splitEd(w.x) : {base: w.x, ed: '', tail: ''};
+  return (
+    <span style={{position: 'relative', display: 'inline-block', marginRight: gap, transform: `scale(${scale})`, transformOrigin: '50% 75%'}}>
+      <span style={{color: PALE}}>{w.x}</span>
+      <span
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          whiteSpace: 'nowrap',
+          color: col,
+          clipPath: `inset(-20% ${(1 - wipe) * 100}% -20% -5%)`,
+          textShadow: active ? `0 0 22px ${col}66, 0 3px 0 rgba(29,43,110,.18)` : '0 3px 0 rgba(29,43,110,.18)',
+        }}
+      >
         {base}
-        <span
-          style={{
-            display: 'inline-block',
-            background: '#22c55e',
-            color: '#fff',
-            borderRadius: fs * 0.2,
-            padding: `0 ${fs * 0.08}px`,
-            marginLeft: fs * 0.03,
-            transformOrigin: '0% 60%',
-            textShadow: 'none',
-            transform: `scale(${0.4 + 0.6 * edPop})`,
-          }}
-        >
-          {ed}
-        </span>
+        {ed && <span style={{color: '#14b85a'}}>{ed}</span>}
         {tail}
       </span>
-    );
-  }
-  return <span style={common}>{w.x}</span>;
+    </span>
+  );
 };
 
-export const CloudLyrics: React.FC<{scene: any; T: number; s: number}> = ({scene, T, s}) => {
-  const cloud = scene.cloud;
+export const CloudLyrics: React.FC<{scene: any; T: number}> = ({scene, T}) => {
+  const {fps} = useVideoConfig();
   let idx = -1;
   scene.lines.forEach((l: any, i: number) => {
-    if (T >= l.words[0].t - 0.001) idx = i;
+    if (T >= l.show - 0.001) idx = i;
   });
   if (idx < 0) return null;
   const line = scene.lines[idx];
-  const maxW = cloud.w * s * 0.78;
-  const maxH = cloud.h * s * 0.66;
-  const fs = fitFont(line.words, maxW, maxH);
-  const beat = beatPulse(T);
+  const f = Math.round((T - line.show) * fps);
+  const inPop = spring({frame: f, fps, config: {damping: 14, stiffness: 200, mass: 0.6}});
   return (
     <div
+      key={idx}
       style={{
         position: 'absolute',
-        left: cloud.cx * s,
-        top: cloud.cy * s,
-        width: maxW,
-        transform: `translate(-50%, -50%) translateY(${Math.sin(T * 4) * 2}px) scale(${1 + 0.015 * beat})`,
-        display: 'flex',
-        flexWrap: 'wrap',
-        justifyContent: 'center',
-        alignContent: 'center',
-        textAlign: 'center',
+        left: line.cx,
+        top: line.cy,
+        transform: `translate(-50%, -50%) scale(${0.9 + 0.1 * inPop})`,
+        opacity: clamp01(f / 4 + 0.15),
         fontFamily: FONT,
-        fontWeight: 800,
-        fontSize: fs,
-        lineHeight: 1.02,
+        fontWeight: 700,
+        fontSize: line.fs,
+        lineHeight: 1.16,
+        whiteSpace: 'nowrap',
+        textAlign: 'center',
       }}
     >
-      {line.words.map((w: any, i: number) => (
-        <CWord key={`${idx}-${i}`} w={w} fs={fs} T={T} i={i} />
+      {line.rows.map((row: number[], r: number) => (
+        <div key={r} style={{display: 'flex', justifyContent: 'center'}}>
+          {row.map((wi: number, j: number) => (
+            <KWord key={wi} w={line.words[wi]} T={T} gap={j < row.length - 1 ? line.space : 0} />
+          ))}
+        </div>
       ))}
     </div>
   );

@@ -55,7 +55,7 @@ const PictureScene: React.FC<{scene: any}> = ({scene}) => {
       <div style={{position: 'absolute', inset: 0, transform: `scale(${zoom})`, transformOrigin: `${scene.origin[0]}% ${scene.origin[1]}%`}}>
         <Img src={staticFile(`img/${scene.img}.webp`)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
         {scene.panels?.map((p: any) => <Panel key={p.key} p={p} T={T} />)}
-        <CloudLyrics scene={scene} T={T} s={S} />
+        <CloudLyrics scene={scene} T={T} />
       </div>
     </AbsoluteFill>
   );
@@ -69,7 +69,8 @@ export const RapVideo: React.FC = () => {
     if (i > 0 && !s.noCut) sfx.push({t: s.start - 0.1, file: 'whoosh', vol: 0.32});
     s.panels?.forEach((p: any) => sfx.push({t: p.t, file: 'pop', vol: 0.5}));
   });
-  sfx.push({t: 36.36, file: 'ding', vol: 0.4});
+  const endScene = scenes[scenes.length - 1];
+  sfx.push({t: endScene.lines[0].words[0].t, file: 'ding', vol: 0.4});
 
   return (
     <AbsoluteFill style={{background: '#16286b'}}>
