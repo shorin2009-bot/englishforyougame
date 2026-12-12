@@ -16,7 +16,6 @@ const PictureScene: React.FC<{scene: any}> = ({scene}) => {
   const enter = spring({frame, fps, config: {damping: 12, stiffness: 140, mass: 0.7}});
   const beat = beatPulse(T);
   const zoom = interpolate(frame, [0, dur], scene.zoom, {extrapolateRight: 'clamp'}) * (1 + 0.006 * beat);
-  const isEnd = scene.type === 'end';
 
   return (
     <AbsoluteFill style={{overflow: 'hidden', transform: `scale(${1.07 - 0.07 * enter})`}}>
@@ -25,36 +24,9 @@ const PictureScene: React.FC<{scene: any}> = ({scene}) => {
         <CloudText cloud={scene.cloud} T={T} s={S} />
       </div>
       <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 380, background: 'linear-gradient(180deg, rgba(15,25,95,0) 0%, rgba(15,25,95,.72) 100%)'}} />
-      {!isEnd && <LyricBlock scene={scene} T={T} top={770} height={215} />}
-      {!isEnd && <Gloss scene={scene} T={T} />}
-      {isEnd && <ChannelCard T={T} />}
+      <LyricBlock scene={scene} T={T} top={780} height={250} />
+      <Gloss scene={scene} T={T} />
     </AbsoluteFill>
-  );
-};
-
-// ---------------------------------------------------------------------------
-const ChannelCard: React.FC<{T: number}> = ({T}) => {
-  const pop = popAt(T, 38.15, {damping: 9, stiffness: 150, mass: 0.7});
-  const beat = beatPulse(T);
-  return (
-    <div style={{position: 'absolute', left: 0, width: W, top: 835, display: 'flex', justifyContent: 'center'}}>
-      <div
-        style={{
-          opacity: pop > 0 ? 1 : 0,
-          transform: `scale(${(0.3 + 0.7 * pop) * (1 + 0.02 * beat)})`,
-          background: 'linear-gradient(135deg,#ffffff,#e8f4ff)',
-          border: '6px solid #ff4fa3',
-          borderRadius: 44,
-          padding: '12px 60px 16px',
-          textAlign: 'center',
-          boxShadow: '0 12px 0 rgba(29,43,110,.45)',
-        }}
-      >
-        <div style={{fontFamily: VI, fontWeight: 700, fontSize: 24, color: '#ff4fa3', letterSpacing: 3}}>KÊNH TIKTOK</div>
-        <div style={{fontFamily: "'Baloo 2'", fontWeight: 800, fontSize: 64, color: NAVY, lineHeight: 1.05}}>Cô giáo tiếng Anh thích A.I</div>
-        <div style={{fontFamily: VI, fontWeight: 700, fontSize: 30, color: '#1e88e5'}}>Theo dõi để học thêm nhé!</div>
-      </div>
-    </div>
   );
 };
 
@@ -154,12 +126,7 @@ const GridScene: React.FC<{scene: any}> = ({scene}) => {
             textShadow: '0 8px 0 rgba(20,30,100,.4)',
           }}
         >
-          V + <span style={{color: '#7dff6b'}}>ed</span> = <span style={{color: '#ffe14d'}}>quá khứ</span>
-        </div>
-      </div>
-      <div style={{position: 'absolute', left: 80, width: 1760, bottom: 36, display: 'flex', justifyContent: 'center', opacity: stamp}}>
-        <div style={{fontFamily: VI, fontWeight: 700, fontSize: 38, color: '#fff', background: 'rgba(15,25,95,.8)', border: '3px solid rgba(255,255,255,.6)', borderRadius: 40, padding: '8px 40px'}}>
-          Động từ có quy tắc + ed → quá khứ đơn
+          V + <span style={{color: '#7dff6b'}}>ed</span> = <span style={{color: '#ffe14d'}}>past</span>
         </div>
       </div>
     </AbsoluteFill>
@@ -176,7 +143,6 @@ export const RapVideo: React.FC = () => {
     if (s.type === 'grid') s.cells.forEach((c: any) => sfx.push({t: c.t, file: 'pop', vol: 0.5}));
   });
   sfx.push({t: 36.36, file: 'ding', vol: 0.4});
-  sfx.push({t: 38.15, file: 'ding', vol: 0.35});
 
   return (
     <AbsoluteFill style={{background: '#16286b'}}>

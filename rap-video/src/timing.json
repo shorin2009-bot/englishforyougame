@@ -22,13 +22,14 @@
       "t": 0,
       "lines": [
        {
-        "x": "Yesterday",
-        "k": "tm"
+        "x": "Funny",
+        "k": "em",
+        "s": 0.95
        },
        {
-        "x": "I … ?",
-        "k": "n",
-        "s": 0.8
+        "x": "RAP!",
+        "k": "tm",
+        "s": 1.2
        }
       ]
      },
@@ -36,14 +37,9 @@
       "t": 2.6,
       "lines": [
        {
-        "x": "Let's",
+        "x": "Ready?",
         "k": "em",
-        "s": 0.8
-       },
-       {
-        "x": "RAP!",
-        "k": "em",
-        "s": 1.2
+        "s": 1
        }
       ]
      }
@@ -52,47 +48,36 @@
    },
    "lines": [
     {
-     "size": 122,
-     "gloss": "Hôm qua bạn đã làm gì?",
+     "size": 170,
+     "gloss": "",
      "words": [
       {
-       "t": 0.15,
-       "x": "What"
+       "t": 0.2,
+       "x": "Funny",
+       "k": "em"
       },
       {
-       "t": 0.4,
-       "x": "did"
-      },
-      {
-       "t": 0.65,
-       "x": "you"
-      },
-      {
-       "t": 0.9,
-       "x": "do"
-      },
-      {
-       "t": 1.2,
-       "x": "yesterday?",
+       "t": 0.75,
+       "x": "Rap!",
        "k": "tm"
       }
      ]
     },
     {
-     "size": 128,
-     "gloss": "Rap thì quá khứ đơn",
+     "size": 140,
+     "gloss": "",
      "words": [
       {
        "t": 2.6,
-       "x": "Past"
+       "x": "Are"
       },
       {
        "t": 2.95,
-       "x": "simple"
+       "x": "you"
       },
       {
-       "t": 3.4,
-       "x": "RAP!",
+       "t": 3.35,
+       "x": "ready?",
        "k": "em"
       }
      ]
@@ -174,7 +159,7 @@
    "lines": [
     {
      "size": 124,
-     "gloss": "Mọi người, đi nào!",
+     "gloss": "",
      "words": [
       {
        "t": 4.38,
@@ -193,7 +178,7 @@
     },
     {
      "size": 130,
-     "gloss": "Đi thôi nào!",
+     "gloss": "",
      "words": [
       {
        "t": 6.18,
@@ -303,7 +288,7 @@
    "lines": [
     {
      "size": 124,
-     "gloss": "visit = tham quan",
+     "gloss": "",
      "words": [
       {
        "t": 8.2,
@@ -329,7 +314,7 @@
     },
     {
      "size": 150,
-     "gloss": "visited = đã tham quan (quá khứ)",
+     "gloss": "",
      "words": [
       {
        "t": 11.2,
@@ -387,7 +372,7 @@
    "lines": [
     {
      "size": 116,
-     "gloss": "Tôi đã tham quan những công trình cổ",
+     "gloss": "",
      "words": [
       {
        "t": 12.18,
@@ -507,7 +492,7 @@
    "lines": [
     {
      "size": 112,
-     "gloss": "plant = trồng  →  planted = đã trồng",
+     "gloss": "",
      "words": [
       {
        "t": 15.0,
@@ -528,7 +513,7 @@
     },
     {
      "size": 116,
-     "gloss": "Hôm qua tôi đã trồng cây",
+     "gloss": "",
      "words": [
       {
        "t": 16.95,
@@ -654,7 +639,7 @@
    "lines": [
     {
      "size": 108,
-     "gloss": "play = chơi  →  played = đã chơi",
+     "gloss": "",
      "words": [
       {
        "t": 19.86,
@@ -685,7 +670,7 @@
     },
     {
      "size": 112,
-     "gloss": "Hôm qua tôi đã chơi trò chơi",
+     "gloss": "",
      "words": [
       {
        "t": 22.64,
@@ -808,7 +793,7 @@
    "lines": [
     {
      "size": 124,
-     "gloss": "walk = đi bộ",
+     "gloss": "",
      "words": [
       {
        "t": 25.0,
@@ -824,7 +809,7 @@
     },
     {
      "size": 124,
-     "gloss": "walked = đã đi bộ",
+     "gloss": "",
      "words": [
       {
        "t": 25.84,
@@ -844,7 +829,7 @@
     },
     {
      "size": 112,
-     "gloss": "Tôi đã đi bộ quanh hồ",
+     "gloss": "",
      "words": [
       {
        "t": 27.1,
@@ -966,7 +951,7 @@
    "lines": [
     {
      "size": 120,
-     "gloss": "Đó là những gì tôi đã làm hôm qua!",
+     "gloss": "",
      "words": [
       {
        "t": 33.97,

@@ -328,7 +328,8 @@ export const Decor: React.FC = () => {
 export const Header: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / 30;
-  const pop = usePop(0.05, {damping: 8, stiffness: 160, mass: 0.7});
+  const intro = t < 4.3;
+  const pop = popAt(t, intro ? 0.05 : 4.3, {damping: 8, stiffness: 160, mass: 0.7});
   const beat = beatPulse(t);
   return (
     <div style={{position: 'absolute', left: 36, top: 28}}>
@@ -350,7 +351,7 @@ export const Header: React.FC = () => {
           textShadow: '0 4px 0 rgba(29,43,110,.5)',
         }}
       >
-        PAST SIMPLE RAP
+        {intro ? 'FUNNY RAP' : 'PAST SIMPLE RAP'}
       </div>
     </div>
   );
