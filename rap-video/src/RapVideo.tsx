@@ -1,19 +1,52 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {NAVY, W, beatPulse, scenes} from './data';
-import {Background, Burst, CloudText, Decor, Equalizer, Gloss, Header, LyricBlock, Transition, VI, popAt} from './parts';
+import {W, beatPulse, scenes} from './data';
+import {Background, Burst, CloudLyrics, Decor, Equalizer, Header, Transition} from './parts';
 
 const S = W / 1672; // image px -> screen px (full-bleed 16:9)
 
-// ---------------------------------------------------------------------------
-// Picture scene: full-bleed illustration, key word in the cloud, lyrics below
-// ---------------------------------------------------------------------------
+// A photo that pops in over the illustration (review part), positioned in image px
+const Panel: React.FC<{p: any; T: number}> = ({p, T}) => {
+  const {fps} = useVideoConfig();
+  const f = (T - p.t) * fps;
+  if (f < -1) return null;
+  const pop = f < 0 ? 0 : spring({frame: Math.round(f), fps, config: {damping: 8, stiffness: 170, mass: 0.7}});
+  const [x0, y0, x1, y1] = p.box;
+  const left = x0 * S;
+  const top = y0 * S;
+  const w = (x1 - x0) * S;
+  const h = (y1 - y0) * S;
+  const tilt = p.box[0] < 800 ? -5 : 5;
+  return (
+    <>
+      <div
+        style={{
+          position: 'absolute',
+          left,
+          top,
+          width: w,
+          height: h,
+          borderRadius: 40,
+          border: '9px solid #fff',
+          overflow: 'hidden',
+          background: '#fff',
+          boxShadow: '0 14px 0 rgba(29,43,110,.4)',
+          transform: `scale(${0.15 + 0.85 * pop}) rotate(${(1 - pop) * tilt}deg)`,
+        }}
+      >
+        <Img src={staticFile(`panels/${p.key}.png`)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+      </div>
+      <Burst T={T} startSec={p.t + 0.05} x={left + w / 2} y={top + h / 2} r={Math.min(w, h) * 0.7} />
+    </>
+  );
+};
+
 const PictureScene: React.FC<{scene: any}> = ({scene}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const T = scene.start + frame / fps;
   const dur = (scene.end - scene.start) * fps;
-  const enter = spring({frame, fps, config: {damping: 12, stiffness: 140, mass: 0.7}});
+  const enter = scene.noCut ? 1 : spring({frame, fps, config: {damping: 12, stiffness: 140, mass: 0.7}});
   const beat = beatPulse(T);
   const zoom = interpolate(frame, [0, dur], scene.zoom, {extrapolateRight: 'clamp'}) * (1 + 0.006 * beat);
 
@@ -21,126 +54,20 @@ const PictureScene: React.FC<{scene: any}> = ({scene}) => {
     <AbsoluteFill style={{overflow: 'hidden', transform: `scale(${1.07 - 0.07 * enter})`}}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${zoom})`, transformOrigin: `${scene.origin[0]}% ${scene.origin[1]}%`}}>
         <Img src={staticFile(`img/${scene.img}.webp`)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-        <CloudText cloud={scene.cloud} T={T} s={S} />
-      </div>
-      <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 380, background: 'linear-gradient(180deg, rgba(15,25,95,0) 0%, rgba(15,25,95,.72) 100%)'}} />
-      <LyricBlock scene={scene} T={T} top={780} height={250} />
-      <Gloss scene={scene} T={T} />
-    </AbsoluteFill>
-  );
-};
-
-// ---------------------------------------------------------------------------
-// Four photos in a row: each pops in on the word that is sung
-// ---------------------------------------------------------------------------
-const CELL_W = 440;
-const CELL_H = 430;
-const CELL_Y = 205;
-const cellX = (i: number) => 45 + i * (CELL_W + 30);
-
-const GridCell: React.FC<{cell: any; i: number; T: number}> = ({cell, i, T}) => {
-  const {fps} = useVideoConfig();
-  const f = (T - cell.t) * fps;
-  const pop = f < 0 ? 0 : spring({frame: Math.round(f), fps, config: {damping: 8, stiffness: 170, mass: 0.7}});
-  const fe = (T - cell.tEd) * fps;
-  const edPop = fe < 0 ? 0 : spring({frame: Math.round(fe), fps, config: {damping: 6, stiffness: 210, mass: 0.5}});
-  const hit = fe >= 0 ? Math.exp(-fe * 0.12) : 0;
-  if (f < -1) return null;
-  const x = cellX(i);
-  const tilt = (i % 2 ? 1 : -1) * 5;
-  return (
-    <>
-      <div
-        style={{
-          position: 'absolute',
-          left: x,
-          top: CELL_Y,
-          width: CELL_W,
-          height: CELL_H,
-          borderRadius: 40,
-          border: '9px solid #fff',
-          overflow: 'hidden',
-          boxShadow: '0 16px 0 rgba(29,43,110,.45)',
-          background: '#fff',
-          transform: `scale(${(0.15 + 0.85 * pop) * (1 + 0.035 * hit)}) rotate(${(1 - pop) * tilt}deg)`,
-        }}
-      >
-        <Img src={staticFile(`panels/${cell.key}.png`)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-        <div style={{position: 'absolute', left: 0, right: 0, bottom: 12, display: 'flex', justifyContent: 'center'}}>
-          <div
-            style={{
-              background: 'rgba(255,255,255,.96)',
-              border: `4px solid ${NAVY}`,
-              borderRadius: 34,
-              padding: '0 16px 3px',
-              fontFamily: "'Baloo 2'",
-              fontWeight: 800,
-              fontSize: 44,
-              lineHeight: 1.12,
-              color: '#1e88e5',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {cell.base}
-            {fe >= 0 && (
-              <span style={{color: '#ff3d81'}}>
-                <span style={{color: NAVY}}> → </span>
-                {cell.ed.slice(0, -2)}
-                <span style={{display: 'inline-block', background: '#22c55e', color: '#fff', borderRadius: 12, padding: '0 8px', marginLeft: 5, transformOrigin: '0% 60%', transform: `scale(${0.3 + 0.7 * edPop})`}}>
-                  ed
-                </span>
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-      <Burst T={T} startSec={cell.t + 0.05} x={x + CELL_W / 2} y={CELL_Y + CELL_H / 2} r={250} />
-      {fe >= 0 && fe < 22 && <Burst T={T} startSec={cell.tEd} x={x + CELL_W / 2} y={CELL_Y + CELL_H - 40} r={130} />}
-    </>
-  );
-};
-
-const GridScene: React.FC<{scene: any}> = ({scene}) => {
-  const {fps} = useVideoConfig();
-  const frame = useCurrentFrame();
-  const T = scene.start + frame / fps;
-  const stamp = popAt(T, scene.cells[0].tEd, {damping: 7, stiffness: 160, mass: 0.7});
-  const beat = beatPulse(T);
-  return (
-    <AbsoluteFill>
-      {scene.cells.map((c: any, i: number) => (
-        <GridCell key={c.key} cell={c} i={i} T={T} />
-      ))}
-      <div style={{position: 'absolute', left: 0, width: W, top: 705, display: 'flex', justifyContent: 'center'}}>
-        <div
-          style={{
-            opacity: stamp > 0 ? 1 : 0,
-            transform: `scale(${(0.3 + 0.7 * stamp) * (1 + 0.03 * beat)})`,
-            fontFamily: "'Baloo 2'",
-            fontWeight: 800,
-            fontSize: 130,
-            lineHeight: 1.05,
-            color: '#fff',
-            WebkitTextStroke: `11px ${NAVY}`,
-            paintOrder: 'stroke fill',
-            textShadow: '0 8px 0 rgba(20,30,100,.4)',
-          }}
-        >
-          V + <span style={{color: '#7dff6b'}}>ed</span> = <span style={{color: '#ffe14d'}}>past</span>
-        </div>
+        {scene.panels?.map((p: any) => <Panel key={p.key} p={p} T={T} />)}
+        <CloudLyrics scene={scene} T={T} s={S} />
       </div>
     </AbsoluteFill>
   );
 };
 
-// ---------------------------------------------------------------------------
 export const RapVideo: React.FC = () => {
   const {fps} = useVideoConfig();
   const starts = scenes.map((s: any) => Math.round(s.start * fps));
   const sfx: {t: number; file: string; vol: number}[] = [];
   scenes.forEach((s: any, i: number) => {
-    if (i > 0) sfx.push({t: s.start - 0.1, file: 'whoosh', vol: 0.32});
-    if (s.type === 'grid') s.cells.forEach((c: any) => sfx.push({t: c.t, file: 'pop', vol: 0.5}));
+    if (i > 0 && !s.noCut) sfx.push({t: s.start - 0.1, file: 'whoosh', vol: 0.32});
+    s.panels?.forEach((p: any) => sfx.push({t: p.t, file: 'pop', vol: 0.5}));
   });
   sfx.push({t: 36.36, file: 'ding', vol: 0.4});
 
@@ -159,7 +86,7 @@ export const RapVideo: React.FC = () => {
         const end = i < scenes.length - 1 ? starts[i + 1] : Math.round(s.end * fps);
         return (
           <Sequence key={s.id} from={from} durationInFrames={Math.max(1, end - from)}>
-            {s.type === 'grid' ? <GridScene scene={s} /> : <PictureScene scene={s} />}
+            <PictureScene scene={s} />
           </Sequence>
         );
       })}

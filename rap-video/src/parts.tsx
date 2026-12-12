@@ -135,6 +135,114 @@ export const CloudText: React.FC<{cloud: any; T: number; s: number}> = ({cloud, 
   );
 };
 
+
+// ---------- ALL lyrics live inside the white speech cloud ----------
+const fitFont = (words: any[], maxW: number, maxH: number) => {
+  for (let fs = 190; fs >= 40; fs -= 2) {
+    const gap = 0.3 * fs;
+    let lines = 1;
+    let cur = 0;
+    let ok = true;
+    for (const w of words) {
+      const ww = w.x.length * 0.52 * fs + (w.k === 'ved' ? 0.32 * fs : 0);
+      if (ww > maxW) {
+        ok = false;
+        break;
+      }
+      if (cur === 0) cur = ww;
+      else if (cur + gap + ww <= maxW) cur += gap + ww;
+      else {
+        lines++;
+        cur = ww;
+      }
+    }
+    if (ok && lines * fs * 1.04 <= maxH) return fs;
+  }
+  return 40;
+};
+
+const CWord: React.FC<{w: any; fs: number; T: number; i: number}> = ({w, fs, T, i}) => {
+  const {fps} = useVideoConfig();
+  const f = (T - w.t) * fps;
+  const visible = f >= 0;
+  const pop = visible ? spring({frame: Math.round(f), fps, config: {damping: 8, stiffness: 210, mass: 0.55}}) : 0;
+  const k = w.k ?? 'n';
+  const col = CLOUD_COLOR[k];
+  const common: React.CSSProperties = {
+    display: 'inline-block',
+    margin: `0 ${fs * 0.15}px`,
+    whiteSpace: 'nowrap',
+    color: col,
+    opacity: visible ? 1 : 0,
+    textShadow: '0 4px 0 rgba(29,43,110,.14)',
+    transform: `translateY(${(1 - pop) * 40}px) scale(${0.3 + 0.7 * pop}) rotate(${(((i * 37) % 7) - 3) * pop}deg)`,
+  };
+  if (k === 'ved') {
+    const {base, ed, tail} = splitEd(w.x);
+    const edPop = visible ? spring({frame: Math.max(0, Math.round(f - 4)), fps, config: {damping: 6, stiffness: 220, mass: 0.5}}) : 0;
+    return (
+      <span style={common}>
+        {base}
+        <span
+          style={{
+            display: 'inline-block',
+            background: '#22c55e',
+            color: '#fff',
+            borderRadius: fs * 0.2,
+            padding: `0 ${fs * 0.08}px`,
+            marginLeft: fs * 0.03,
+            transformOrigin: '0% 60%',
+            textShadow: 'none',
+            transform: `scale(${0.4 + 0.6 * edPop})`,
+          }}
+        >
+          {ed}
+        </span>
+        {tail}
+      </span>
+    );
+  }
+  return <span style={common}>{w.x}</span>;
+};
+
+export const CloudLyrics: React.FC<{scene: any; T: number; s: number}> = ({scene, T, s}) => {
+  const cloud = scene.cloud;
+  let idx = -1;
+  scene.lines.forEach((l: any, i: number) => {
+    if (T >= l.words[0].t - 0.001) idx = i;
+  });
+  if (idx < 0) return null;
+  const line = scene.lines[idx];
+  const maxW = cloud.w * s * 0.78;
+  const maxH = cloud.h * s * 0.66;
+  const fs = fitFont(line.words, maxW, maxH);
+  const beat = beatPulse(T);
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: cloud.cx * s,
+        top: cloud.cy * s,
+        width: maxW,
+        transform: `translate(-50%, -50%) translateY(${Math.sin(T * 4) * 2}px) scale(${1 + 0.015 * beat})`,
+        display: 'flex',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        alignContent: 'center',
+        textAlign: 'center',
+        fontFamily: FONT,
+        fontWeight: 800,
+        fontSize: fs,
+        lineHeight: 1.02,
+      }}
+    >
+      {line.words.map((w: any, i: number) => (
+        <CWord key={`${idx}-${i}`} w={w} fs={fs} T={T} i={i} />
+      ))}
+    </div>
+  );
+};
+
 // ---------- one lyric word ----------
 const Word: React.FC<{w: any; size: number; T: number; i: number}> = ({w, size, T, i}) => {
   const frame = useCurrentFrame();
@@ -332,7 +440,7 @@ export const Header: React.FC = () => {
   const pop = popAt(t, intro ? 0.05 : 4.3, {damping: 8, stiffness: 160, mass: 0.7});
   const beat = beatPulse(t);
   return (
-    <div style={{position: 'absolute', left: 36, top: 28}}>
+    <div style={{position: 'absolute', left: 30, top: 12}}>
       <div
         style={{
           transformOrigin: '0% 50%',
@@ -423,7 +531,7 @@ export const Background: React.FC = () => {
 // ---------- scene-change flash + colour stripe ----------
 export const Transition: React.FC = () => {
   const frame = useCurrentFrame();
-  const starts = scenes.slice(1).map((s: any) => Math.round(s.start * 30));
+  const starts = scenes.slice(1).filter((s: any) => !s.noCut).map((s: any) => Math.round(s.start * 30));
   const cols = ['#ff4fa3', '#ffd93b', '#35d0ff', '#7dff6b'];
   let out: React.ReactNode = null;
   starts.forEach((fs: number, k: number) => {
