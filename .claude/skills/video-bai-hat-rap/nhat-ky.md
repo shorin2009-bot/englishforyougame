@@ -26,3 +26,4 @@ Mỗi video hoàn thành được ghi thêm một mục ở cuối file (tự đ
   - Dấu hiệu nằm trên viền hình (dấu bằng nhau) phải hiện **gần như cùng lúc** với hình, tránh viền bị hở.
   - Ô "?" mờ che chỗ hình lớn trước khi lộ ra giúp khán giả chờ đợi, hợp quay TikTok.
 - **Mặc định mới:** kiểu `Full` là kiểu dựng ưu tiên khi cô muốn ảnh to, chi tiết hiện theo lời (đã ghi vào SKILL.md).
+- **Cô duyệt:** giữ **bản Anh – Việt** của kiểu `Full`, không cần bản TA.
