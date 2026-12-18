@@ -4,6 +4,7 @@ Tat ca am thanh duoc tao bang toan hoc (khong lay tu nguon ngoai), co fade
 dau/cuoi de khong bi tieng "lup bup", va chuan hoa am luong de khong bi re.
 """
 import os
+import subprocess
 import wave
 
 import numpy as np
@@ -256,15 +257,41 @@ def melody(notes, bright=1.0):
     return mix(length, *parts)
 
 
+SRCDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "source")
+
+
+def real_applause(start, dur, fin=0.4, fout=1.2):
+    """Tieng vo tay THAT (ban ghi Public Domain tren Wikimedia Commons: 'Slow starting applause.ogg')."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(start), "-t", str(dur), "-i",
+                          os.path.join(SRCDIR, "applause_public_domain.ogg"), "-ac", "1", "-ar", str(SR),
+                          "-af", "acompressor=threshold=-30dB:ratio=8:attack=2:release=50:makeup=8dB,"
+                                 "alimiter=limit=0.5:attack=1:release=30",
+                          "-f", "f32le", "-"], check=True, capture_output=True).stdout
+    x = np.frombuffer(raw, np.float32).astype(np.float64)
+    x = x / (np.sqrt(np.mean(x ** 2)) + 1e-9) * 0.18  # can bang am luong
+    return fade(x, fin, fout)
+
+
+def make_bgm():
+    """Nhac nen FIFA Anthem (file co gui): bo 20 giay dao dau, giam am luong de khong at tieng hieu ung."""
+    src = os.path.join(SRCDIR, "fifa_anthem_user.m4a")
+    if not os.path.exists(src):
+        print("bgm: khong co file nhac nguon, bo qua")
+        return
+    dst = os.path.join(OUT, "bgm.m4a")
+    start, total = 20.05, 206.12
+    dur = total - start - 0.3
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(start), "-t", f"{dur:.2f}", "-i", src,
+                    "-af", f"afade=t=in:d=0.25,afade=t=out:st={dur-3:.2f}:d=3,volume=-7dB",
+                    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", dst], check=True)
+    print(f"bgm.m4a            {dur:5.1f}s  {os.path.getsize(dst)//1024} KB")
+
+
 # ---------------------------------------------------------------- build sounds
 def build():
-    # 1. Intro: ken le hoi + vo tay
-    fan = melody([("G4", 0.0, 0.16), ("G4", 0.18, 0.16), ("G4", 0.36, 0.16),
-                  ("C5", 0.56, 0.5), ("G4", 1.08, 0.22), ("C5", 1.32, 0.22),
-                  (["C5", "E5", "G5"], 1.56, 1.3)])
-    sparkle = mix(3.2, (1.56, chime(1046.5), 0.25), (1.66, chime(1318.5), 0.2), (1.76, chime(1568), 0.2))
-    clapping = applause(4.2, rate=80, swell=1.2)
-    save("intro.wav", mix(4.4, (0, fan, 1.0), (0, sparkle, 1.0), (0.2, clapping, 0.55)))
+    make_bgm()
+    # 1. Intro: tieng vo tay hoan ho THAT
+    save("intro.wav", real_applause(8.0, 7.5, fin=0.25, fout=1.8), peak_db=-1)
 
     # 2. Chon bong: tieng coi ngan + pop
     save("whistle.wav", mix(0.6, (0, whistle(0.5), 1.0)), peak_db=-4)
@@ -282,7 +309,7 @@ def build():
                   (["C5", "E5", "G5", "C6"], 0.40, 1.2)], bright=1.1)
     goal_chime = mix(2.0, (0.40, chime(1046.5, 1.4), 0.35), (0.48, chime(1568, 1.2), 0.25))
     save("goal.wav", mix(4.6, (0, net, 0.35), (0.05, win, 1.0), (0.05, goal_chime, 1.0),
-                         (0.25, applause(4.0, rate=110, swell=0.3), 0.6)))
+                         (0.2, real_applause(29.6, 4.4, fin=0.15, fout=1.2), 2.6)))
 
     # 6. Thu mon bat bong
     save("catch.wav", thud(), peak_db=-3)
@@ -301,7 +328,7 @@ def build():
                   (["C5", "E5", "G5"], 2.24, 1.6)], bright=1.05)
     whistles = mix(1.6, (0, whistle(0.25), 1), (0.35, whistle(0.25), 1), (0.7, whistle(0.7), 1))
     save("victory.wav", mix(7.0, (0, whistles, 0.35), (1.0, vic, 1.0),
-                            (1.0, applause(5.6, rate=120, swell=0.8), 0.6),
+                            (0.9, real_applause(8.5, 6.0, fin=0.3, fout=1.5), 2.6),
                             (3.24, chime(1046.5, 1.6), 0.3), (3.34, chime(1568, 1.4), 0.25)))
 
 

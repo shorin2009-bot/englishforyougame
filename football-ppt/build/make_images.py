@@ -28,10 +28,31 @@ def backgrounds():
         "8.webp": "kick_yellow9.jpg",
         "9.webp": "kick_purple8.jpg",
     }
+    logo = logo_mark()
     for src, dst in names.items():
         im = Image.open(os.path.join(SRC, "anh-luot-1", src)).convert("RGB")
-        im = im.resize((1920, 1080), Image.LANCZOS)
-        im.save(out(dst), quality=90, optimize=True)
+        im = im.resize((1920, 1080), Image.LANCZOS).convert("RGBA")
+        # logo dinh vao goc phai tren cua anh (khong dung Slide Master)
+        im.alpha_composite(logo, (1920 - logo.width - 26, 22))
+        im.convert("RGB").save(out(dst), quality=90, optimize=True)
+
+
+def logo_mark(size=190, opacity=0.70):
+    """Logo English For You 9X, do mo 30% (hien thi 70%), co nen trang tron nhe cho de doc."""
+    lg = Image.open(os.path.join(SRC, "logo_english_for_you_9x.png")).convert("RGBA")
+    lg = lg.crop(lg.getbbox())
+    side = max(lg.size)
+    sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    sq.paste(lg, ((side - lg.width) // 2, (side - lg.height) // 2), lg)
+    S = size * 3
+    disc = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(disc).ellipse([0, 0, S - 1, S - 1], fill=(255, 255, 255, 205))
+    inner = sq.resize((int(S * 0.9), int(S * 0.9)), Image.LANCZOS)
+    disc.alpha_composite(inner, ((S - inner.width) // 2, (S - inner.height) // 2))
+    disc = disc.resize((size, size), Image.LANCZOS)
+    a = np.array(disc)
+    a[:, :, 3] = (a[:, :, 3] * opacity).astype(np.uint8)
+    return Image.fromarray(a)
 
 
 def cutout(src, dst, max_h=820, strict=False):
@@ -227,6 +248,18 @@ def build():
     print(button("FINISH", "btn_finish", (255, 110, 150), (200, 30, 90), (100, 0, 40), icon="star", w=620, h=190, fsize=104))
     print(button("PLAY AGAIN", "btn_again", (120, 200, 255), (30, 110, 230), (10, 40, 120), icon="play", w=820, h=200, fsize=104))
     played_overlay()
+    music_icon()
+
+
+def music_icon():
+    S = 300
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse([0, 0, S - 1, S - 1], fill=(30, 110, 220, 255))
+    d.polygon([(70, 120), (110, 120), (160, 75), (160, 225), (110, 180), (70, 180)], fill="white")
+    for r in (45, 80):
+        d.arc([160 - r, 150 - r, 160 + r, 150 + r], -50, 50, fill="white", width=14)
+    im.save(out("icon_music.png"))
 
 
 if __name__ == "__main__":

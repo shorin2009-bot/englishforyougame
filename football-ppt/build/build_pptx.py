@@ -159,6 +159,7 @@ class Timeline:
         self.trig = {}
         self.grp = {}
         self.bld = []
+        self.bgm = None  # (shape, dur_ms)
 
     def add(self, t, shape, kind, dur=500, sound=None, **kw):
         self.main.append(dict(t=int(t), shape=shape, kind=kind, dur=int(dur), sound=sound, kw=kw))
@@ -262,6 +263,10 @@ class Timeline:
             s = int(kw["by"] * 1000)
             kids = (f'<p:animScale><p:cBhvr><p:cTn id="{self._id()}" dur="{dur}" fill="hold"/>'
                     f'{self._tgt(spid)}</p:cBhvr><p:by x="{s}" y="{s}"/></p:animScale>')
+        elif kind == "media_play":
+            preset, cls, sub = 1, "mediacall", 0
+            kids = (f'<p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="{self._id()}" dur="{dur}" '
+                    f'fill="hold"/>{self._tgt(spid)}</p:cBhvr></p:cmd>')
         elif kind == "spin":
             preset, cls, sub = 8, "emph", 0
             kids = (f'<p:animRot by="{int(kw["deg"] * 60000)}"><p:cBhvr><p:cTn id="{self._id()}" '
@@ -314,6 +319,13 @@ class Timeline:
                      f'</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn><p:nextCondLst>'
                      f'<p:cond evt="onClick" delay="0"><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cond>'
                      f'</p:nextCondLst></p:seq>')
+        if self.bgm:
+            # nhac nen: tu phat, phat xuyen suot cac slide, lap lai den khi dung, an bieu tuong khi trinh chieu
+            seqs += (f'<p:audio><p:cMediaNode vol="100000" numSld="999" showWhenStopped="0">'
+                     f'<p:cTn id="{self._id()}" repeatCount="indefinite" fill="hold" display="0"><p:stCondLst>'
+                     f'<p:cond delay="indefinite"/></p:stCondLst><p:endCondLst><p:cond evt="onStopAudio" delay="0">'
+                     f'<p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:endCondLst></p:cTn>'
+                     f'<p:tgtEl><p:spTgt spid="{self.bgm[0].shape_id}"/></p:tgtEl></p:cMediaNode></p:audio>')
         bld = "".join(f'<p:bldP spid="{s}" grpId="{g}" animBg="1"/>' for s, g in self.bld)
         bld = f"<p:bldLst>{bld}</p:bldLst>" if bld else ""
         return (f'<p:timing {NS}><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" '
@@ -331,6 +343,30 @@ class Timeline:
         sld.append(tr)
         if self.main or self.trig:
             sld.append(etree.fromstring(self.xml()))
+
+
+def add_background_music(slide, tl, prs):
+    """Nhung bgm.m4a vao slide 1 dang 'Play in Background' (tu phat, xuyen slide, lap lai)."""
+    path = os.path.join(AUD, "bgm.m4a")
+    if not os.path.exists(path):
+        return None
+    import subprocess
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
+                                "default=nw=1:nk=1", path], capture_output=True, text=True).stdout)
+    with open(path, "rb") as f:
+        media = Part(PackURI("/ppt/media/bgm_fifa.m4a"), "audio/mp4", prs.part.package, f.read())
+    r_link = slide.part.relate_to(media, RT.AUDIO)
+    r_media = slide.part.relate_to(media, "http://schemas.microsoft.com/office/2007/relationships/media")
+    icon = pic(slide, "icon_music", -1.1, 0.2, w=0.7, label="Background music (FIFA Anthem)")
+    nvPr = icon._element.nvPicPr.nvPr
+    nvPr.append(etree.fromstring(f'<a:audioFile {NS} r:link="{r_link}"/>'))
+    nvPr.append(etree.fromstring(
+        f'<p:extLst {NS}><p:ext uri="{{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}}">'
+        f'<p14:media xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" r:embed="{r_media}"/>'
+        f'</p:ext></p:extLst>'))
+    tl.bgm = (icon, int(dur * 1000))
+    tl.add(0, icon, "media_play", int(dur * 1000))
+    return icon
 
 
 # ============================================================ HIEU UNG DUNG CHUNG
@@ -377,6 +413,7 @@ def build():
     t2 = pic(s, "t_challenge", 2.95, 2.25, w=7.45, label="Title CHALLENGE")
     sub = pic(s, "t_subtitle", 4.42, 4.05, w=4.5, label="Subtitle")
     start = pic(s, "btn_start", 4.92, 5.35, w=3.5, label="START button")
+    add_background_music(s, tl, prs)
     links.append((start, 2))
     tl.add(0, t1, "drop_in", 900, sound="intro", bounce=True)
     tl.add(350, t2, "drop_in", 900, bounce=True)
@@ -394,7 +431,7 @@ def build():
     tl = Timeline(s, snd)
     pic(s, "bg_choose.jpg", 0, 0, SW, SH, label="Background")
     banner = pic(s, "t_choose", 3.47, 0.3, w=6.4, label="CHOOSE A BALL")
-    fin = pic(s, "btn_finish", 10.85, 0.3, w=2.2, label="FINISH button")
+    fin = pic(s, "btn_finish", 0.3, 0.3, w=2.2, label="FINISH button")
     links.append((fin, 18))
     tl.add(0, banner, "drop_in", 800, sound="whistle", bounce=True)
     tl.add(1500, fin, "fade_in", 500)
@@ -403,19 +440,19 @@ def build():
     for i, q in enumerate(QUESTIONS):
         cx = ball_x[i]
         hot = box(s, cx - ball_r, ball_y - ball_r, 2 * ball_r, 2 * ball_r, fill="FFFFFF", alpha=0,
-                  shape=MSO_SHAPE.OVAL, label=f"Ball {q['num']} (bam de choi)")
+                  shape=MSO_SHAPE.OVAL, label=f"Ball {i + 1} (bam de choi)")
         links.append((hot, 3 + 3 * i))
-        over = pic(s, "played_overlay", cx - ball_r, ball_y - ball_r, w=2 * ball_r, label=f"Played mark {q['num']}")
+        over = pic(s, "played_overlay", cx - ball_r, ball_y - ball_r, w=2 * ball_r, label=f"Played mark {i + 1}")
         badge = box(s, cx - 0.4, 6.62, 0.8, 0.8, fill=TEAM_RGB[q["color"]], line="FFFFFF", line_w=4,
-                    shape=MSO_SHAPE.OVAL, label=f"Badge {q['num']} (bam de danh dau da choi)")
-        write(badge, str(q["num"]), size=26, color="FFFFFF", margins=0)
+                    shape=MSO_SHAPE.OVAL, label=f"Ball number {i + 1}")
+        write(badge, str(i + 1), size=28, color="FFFFFF", margins=0)
         shadow(badge, 6, 3, 45)
         tl.add(600 + 150 * i, badge, "pop_in", 450, sound="pop" if i == 0 else None)
         tl.trigger(badge, 0, over, "pop_in", 450, sound="pop")
     tl.commit("fade", "med")
     s.notes_slide.notes_text_frame.text = (
         "Bấm vào quả bóng để chơi câu hỏi của cầu thủ đó.\n"
-        "Đánh dấu bóng đã chơi: bấm vào hình tròn số áo (7, 10, 9, 11, 8) bên dưới quả bóng, "
+        "Đánh dấu bóng đã chơi: bấm vào hình tròn số (1–5) bên dưới quả bóng, "
         "quả bóng sẽ bị làm mờ và hiện dấu ✔. Mỗi lần quay lại màn hình này, PowerPoint đặt lại hiệu ứng "
         "nên cô bấm lại các số đã chơi.\n"
         "Chơi xong 5 câu, bấm FINISH để sang màn hình chúc mừng.")
@@ -429,21 +466,21 @@ def build():
         s = S(n_q)
         tl = Timeline(s, snd)
         pic(s, q["kick"], 0, 0, SW, SH, label="Background (cau thu chuan bi sut)")
-        card = box(s, 5.1, 0.55, 7.95, 4.75, fill="FFFFFF", alpha=92, line=NAVY, line_w=4, radius=0.08,
+        card = box(s, 4.7, 0.55, 7.0, 4.75, fill="FFFFFF", alpha=92, line=NAVY, line_w=4, radius=0.08,
                    label="Question card")
         shadow(card, 14, 6, 40)
-        tab = box(s, 7.3, 0.2, 3.55, 0.72, fill="FFC83D", line=NAVY, line_w=3.5, radius=0.5, label="Question tab")
+        tab = box(s, 6.42, 0.2, 3.55, 0.72, fill="FFC83D", line=NAVY, line_w=3.5, radius=0.5, label="Question tab")
         write(tab, f"QUESTION {i + 1}", size=26, color=NAVY, margins=0.02)
-        qtext = box(s, 5.4, 1.05, 7.35, 1.75, label="Question text")
+        qtext = box(s, 4.95, 1.05, 6.5, 1.75, label="Question text")
         write(qtext, q["q"], size=30, color=NAVY)
         tl.add(0, card, "zoom_in", 500, sound="question")
         tl.add(250, tab, "drop_in", 600, bounce=True)
         tl.add(550, qtext, "fade_in", 500)
         for k, opt in enumerate(q["opts"]):
             col, row = k % 2, k // 2
-            x = 5.4 + col * 3.8
+            x = 4.98 + col * 3.27
             y = 3.0 + row * 1.08
-            b = box(s, x, y, 3.55, 0.88, fill=ANSWER_RGB[k], line="FFFFFF", line_w=3.5, radius=0.35,
+            b = box(s, x, y, 3.12, 0.88, fill=ANSWER_RGB[k], line="FFFFFF", line_w=3.5, radius=0.35,
                     label=f"Answer {letters[k]}" + (" (DUNG)" if k == q["ans"] else ""))
             write(b, f"{letters[k]}.  {opt}", size=26, color="FFFFFF", margins=0.08)
             shadow(b, 6, 3, 40)
