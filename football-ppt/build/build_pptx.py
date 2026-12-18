@@ -4,6 +4,7 @@ Chay:  python3 make_audio.py && python3 make_images.py && python3 build_pptx.py
 """
 import os
 import random
+import re
 
 from lxml import etree
 from pptx import Presentation
@@ -77,6 +78,33 @@ def shadow(shape, blur=10, dist=5, alpha=40):
     c = etree.SubElement(sh, qn("a:srgbClr"), val="000000")
     etree.SubElement(c, qn("a:alpha"), val=str(alpha * 1000))
 
+
+
+NUM_LINK = "1B2A6B"      # mau so bong khi chua chon (theme hlink)
+NUM_VISITED = "B4B4B4"   # mau so bong sau khi da chon (theme folHlink)
+
+
+def text_link(slide, shape, target_slide):
+    """Gan link nhay slide cho chu trong hinh (khong phai cho ca hinh) de PowerPoint doi mau khi da bam."""
+    rid = slide.part.relate_to(target_slide.part, RT.SLIDE)
+    for para in shape.text_frame.paragraphs:
+        for r in para.runs:
+            rPr = r._r.get_or_add_rPr()
+            for f in rPr.findall(qn("a:solidFill")):
+                rPr.remove(f)  # de mau theo theme hlink / folHlink
+            rPr.set("u", "none")
+            h = etree.SubElement(rPr, qn("a:hlinkClick"))
+            h.set(qn("r:id"), rid)
+            h.set("action", "ppaction://hlinksldjump")
+
+
+def set_link_colors(prs):
+    """Doi mau hyperlink trong theme: chua bam = xanh dam, da bam = xam."""
+    theme = prs.slide_master.part.part_related_by(RT.THEME)
+    xml = theme.blob.decode("utf-8")
+    for tag, val in (("hlink", NUM_LINK), ("folHlink", NUM_VISITED)):
+        xml = re.sub(rf"<a:{tag}>.*?</a:{tag}>", f'<a:{tag}><a:srgbClr val="{val}"/></a:{tag}>', xml, flags=re.S)
+    theme._blob = xml.encode("utf-8")
 
 def box(slide, x, y, w, h, fill=None, line=None, line_w=0, shape=MSO_SHAPE.ROUNDED_RECTANGLE,
         alpha=None, radius=None, label=None):
@@ -436,6 +464,7 @@ def to_pptm(src, dst):
 # ============================================================ DUNG SLIDE
 def build(macro=False):
     prs = Presentation()
+    set_link_colors(prs)
     prs.slide_width, prs.slide_height = Inches(SW), Inches(SH)
     blank = prs.slide_layouts[6]
     snd = Sounds(prs)
@@ -483,24 +512,28 @@ def build(macro=False):
     for i, q in enumerate(QUESTIONS):
         cx = ball_x[i]
         hot = box(s, cx - ball_r, ball_y - ball_r, 2 * ball_r, 2 * ball_r, fill="FFFFFF", alpha=0,
-                  shape=MSO_SHAPE.OVAL, label=f"Ball {i + 1} (bam de choi)")
-        links.append((hot, 3 + 3 * i))
+                  shape=MSO_SHAPE.OVAL, label=f"Ball {i + 1} (bam de hien dau tick)")
         over = pic(s, "played_overlay", cx - ball_r, ball_y - ball_r, w=2 * ball_r, label=f"Played mark {i + 1}")
-        badge = box(s, cx - 0.4, 6.62, 0.8, 0.8, fill=TEAM_RGB[q["color"]], line="FFFFFF", line_w=4,
-                    shape=MSO_SHAPE.OVAL, label=f"Ball number {i + 1}")
-        write(badge, str(i + 1), size=28, color="FFFFFF", margins=0)
+        # So bong = link chu (text hyperlink) sang cau hoi. Bam xong, PowerPoint tu doi so sang
+        # mau "followed hyperlink" (xam) va giu nguyen suot buoi trinh chieu -> tu danh dau da chon.
+        badge = box(s, cx - 0.45, 6.58, 0.9, 0.9, fill="FFFFFF", line=TEAM_RGB[q["color"]], line_w=6,
+                    shape=MSO_SHAPE.OVAL, label=f"Ball number {i + 1} (bam de choi)")
+        write(badge, str(i + 1), size=40, color=NUM_LINK, margins=0)
+        text_link(s, badge, S(3 + 3 * i))
         shadow(badge, 6, 3, 45)
         tl.add(600 + 150 * i, badge, "pop_in", 450, sound="pop" if i == 0 else None)
         if macro:
+            links.append((hot, 3 + 3 * i))
             hide_shape(over)  # macro se hien dau tick khi tra loi dung
         else:
-            tl.trigger(badge, 0, over, "pop_in", 450, sound="pop")
+            tl.trigger(hot, 0, over, "pop_in", 450, sound="pop")
     tl.commit("fade", "med")
     s.notes_slide.notes_text_frame.text = (
-        "Bấm vào quả bóng để chơi câu hỏi của cầu thủ đó.\n"
-        "Đánh dấu bóng đã chơi: bấm vào hình tròn số (1–5) bên dưới quả bóng, "
-        "quả bóng sẽ bị làm mờ và hiện dấu ✔. Mỗi lần quay lại màn hình này, PowerPoint đặt lại hiệu ứng "
-        "nên cô bấm lại các số đã chơi.\n"
+        "Bấm vào SỐ (1–5) dưới quả bóng để chơi câu hỏi của cầu thủ đó. "
+        "Số đã bấm tự chuyển sang màu xám (đã chơi) và giữ nguyên suốt buổi trình chiếu; "
+        "đóng file mở lại thì các số trở về màu cũ.\n"
+        "Muốn hiện dấu ✔ (ví dụ cho câu trả lời đúng): bấm vào QUẢ BÓNG. Dấu ✔ là hiệu ứng trigger, "
+        "mỗi lần quay lại màn hình này PowerPoint đặt lại hiệu ứng nên dấu ✔ sẽ mất, số xám thì không mất.\n"
         "Chơi xong 5 câu, bấm FINISH để sang màn hình chúc mừng.")
 
     # ---------------------------------------------------- SLIDE 3-17: cau hoi
