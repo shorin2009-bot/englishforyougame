@@ -13,7 +13,6 @@ import {
   Easing,
 } from "remotion";
 import {
-  Bubble,
   BODY,
   C,
   Emoji,
@@ -895,16 +894,6 @@ export const Main: React.FC = () => {
         <ThumbIn />
       </Sequence>
 
-      {/* subtitles (speech bubbles) */}
-      <Bubble start={2} end={S2} who="A" text="Dạy Toán bằng tiếng Anh á?" y={1390} />
-      <Bubble start={S2} end={S3} who="A" text="Lại còn chủ đề hình bình hành nữa chớ!" y={1360} />
-      <Bubble start={S3} end={S3 + 32} who="A" text="Trời ơiiii! 😫" y={1390} />
-      <Bubble start={S3 + 32} end={S3 + 86} who="A" text="Làm sao dạy cho hay bây giờ?" y={1390} />
-      <Bubble start={S3 + 86} end={S4} who="A" text="Hu hu hu... 😭" y={1390} />
-      <Bubble start={S4 + 2} end={S4 + 50} who="B" text="Bình tĩnh, bình tĩnh!" y={1260} />
-      <Bubble start={S4 + 50} end={S4 + 125} who="B" text="Tui có cách nè, bà đừng lo!" y={1260} />
-      <Bubble start={S4 + 125} end={S5} who="B" text="Ha ha ha ha! 🤣" y={1260} />
-      <Bubble start={S5} end={SONG} who="B" text="Coi thử cái này nhaaa!" y={1260} />
       <AudioLayer />
     </AbsoluteFill>
   );
