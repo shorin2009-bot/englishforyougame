@@ -81,7 +81,7 @@ def shadow(shape, blur=10, dist=5, alpha=40):
 
 
 CHECK_BG = "FFFFFF"      # theme hlink: link chua bam = trang (an tren o tron trang)
-CHECK_ON = "1FAA3A"      # theme folHlink: da toi slide GOAL = dau tick xanh la
+CHECK_ON = "1FAA3A"      # theme folHlink: da toi slide GOAL = chu GOAL! xanh la
 
 
 def text_link(slide, shape, target_slide):
@@ -528,22 +528,22 @@ def build(macro=False):
             # O tick tu dong (khong macro): dau ✔ la chu co link toi slide GOAL cua qua bong nay.
             # Mau link chua bam = trang (trung nen o tron -> khong thay), da toi slide GOAL = xanh la.
             # PowerPoint to mau "da xem" cho moi link chi toi slide da duoc mo qua link (dap an dung).
-            ck = box(s, cx + 0.42, ball_y - 1.02, 0.78, 0.78, fill=CHECK_BG, line=TEAM_RGB[q["color"]],
-                     line_w=5, shape=MSO_SHAPE.OVAL, label=f"Tick box {i + 1}")
-            write(ck, "\u2714", size=34, color=CHECK_BG, margins=0, font="Segoe UI Symbol")
+            ck = box(s, cx - 0.78, ball_y - 1.62, 1.56, 0.6, fill=CHECK_BG, line=TEAM_RGB[q["color"]],
+                     line_w=5, radius=0.5, label=f"Goal box {i + 1}")
+            write(ck, "GOAL!", size=24, color=CHECK_BG, margins=0, font="Arial Black")
             text_link(s, ck, S(4 + 3 * i))
             shadow(ck, 5, 2, 40)
             tl.add(800 + 150 * i, ck, "pop_in", 400)
-            # tam che trong suot: bam vao o tick cung la chon bong (khong nhay thang toi slide GOAL)
-            cover = box(s, cx + 0.42, ball_y - 1.02, 0.78, 0.78, fill="FFFFFF", alpha=0,
-                        shape=MSO_SHAPE.OVAL, label=f"Tick box {i + 1} cover")
+            # tam che trong suot: bam vao o GOAL cung la chon bong (khong nhay thang toi slide GOAL)
+            cover = box(s, cx - 0.78, ball_y - 1.62, 1.56, 0.6, fill="FFFFFF", alpha=0,
+                        label=f"Goal box {i + 1} cover")
             links.append((cover, 3 + 3 * i))
     tl.commit("fade", "med")
     s.notes_slide.notes_text_frame.text = (
         "Bấm vào quả bóng (hoặc số 1–5) để chơi câu hỏi của cầu thủ đó.\n"
-        "Trả lời ĐÚNG rồi bấm HOME: ô tròn trắng cạnh quả bóng tự hiện dấu ✔ xanh, không cần bấm gì. "
-        "Trả lời sai thì không có dấu ✔, có thể chơi lại quả đó.\n"
-        "Dấu ✔ giữ suốt buổi trình chiếu. Muốn chơi ván mới (xóa hết ✔): đóng file rồi mở lại.\n"
+        "Trả lời ĐÚNG rồi bấm HOME: ô trắng phía trên quả bóng tự hiện chữ GOAL! màu xanh, không cần bấm gì. "
+        "Trả lời sai thì ô vẫn trống, có thể chơi lại quả đó.\n"
+        "Chữ GOAL! giữ suốt buổi trình chiếu. Muốn chơi ván mới (xóa hết): đóng file rồi mở lại.\n"
         "Chơi xong 5 câu, bấm FINISH để sang màn hình chúc mừng.")
 
     # ---------------------------------------------------- SLIDE 3-17: cau hoi
