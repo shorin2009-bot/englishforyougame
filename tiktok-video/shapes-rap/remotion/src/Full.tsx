@@ -157,8 +157,7 @@ const Bg: React.FC = () => {
 // (public/layers/<img>_<name>.png). Box per sprite in SPR: [x, y, w, h, holeX, holeY, holeW, holeH] (source px).
 const IMG_W = 1671, IMG_H = 941;
 const S0 = 1920 / IMG_W;           // source px -> screen px at zoom 1
-const BAND_TOP = 958;              // subtitle band (bottom of the screen)
-const COVER_Y = 990;               // picture must always reach at least this far down
+const COVER_Y = 940;               // picture may rise this far; below it a soft mirror of the floor shows (behind the subtitle box)
 const SPR = SPR_JSON as unknown as Record<string, Record<string, number[]>>;
 
 type Anim = 'pop' | 'rise' | 'drop' | 'wipe' | 'sweep' | 'fade';
@@ -459,7 +458,9 @@ const ShotFull: React.FC<{shot: Shot; next?: Shot}> = ({shot, next}) => {
       <AbsoluteFill style={{clipPath: clip, overflow: 'hidden', background: '#fff'}}>
         <div style={{position: 'absolute', left: 0, top: 0, width: IMG_W, height: IMG_H, transformOrigin: '0 0',
           transform: `translate(${960 - (960 - tx) * zoomIn}px, ${480 - (480 - ty) * zoomIn}px) scale(${sc * zoomIn})`}}>
-          <Img src={staticFile(`layers/plate${shot.img}.jpg`)} style={{width: IMG_W, height: IMG_H, display: 'block'}} />
+          <Img src={staticFile(`layers/plate${shot.img}.jpg`)} style={{position: 'absolute', left: 0, top: IMG_H, width: IMG_W, height: IMG_H,
+            transform: 'scaleY(-1)', transformOrigin: '50% 50%', filter: 'blur(3px) brightness(1.04)'}} />
+          <Img src={staticFile(`layers/plate${shot.img}.jpg`)} style={{position: 'relative', width: IMG_W, height: IMG_H, display: 'block'}} />
           <Mystery shot={shot} f={f} />
           {shot.els.map((e, i) => <SpriteEl key={i} shot={shot} el={e} f={f} />)}
           <OverlayF shot={shot} f={f} />
@@ -487,6 +488,8 @@ const LINES: {words: Word[]; vi: string; sec: SecKey}[] = [
   {sec: 'all', words: [[0, 'Now'], [2, 'you'], [4, 'know'], [6, 'these'], [8, 'shapes', 1], [10, 'so'], [12, 'well!', 1]], vi: 'Giờ em đã biết rõ các hình này rồi!'},
 ];
 
+// Subtitles: only the words, inside a rounded box that fits the line (no full-width band).
+const BOX_BOTTOM = 12;
 const Band: React.FC = () => {
   const f = useF();
   const vi = useVi();
@@ -494,65 +497,35 @@ const Band: React.FC = () => {
   if (f < tIn - 2 || f > tOut + 14) return null;
   const inP = pop(f, tIn, 14, 150);
   const outP = interpolate(f, [tOut, tOut + 12], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)});
-  const si = secAt(f);
-  const [sb, key] = SEC_STARTS[si];
-  const sec = SECS[key];
-  const flip = pop(f, bf(sb) - 3, 11, 180);
-  const pulse = beatPulse(f);
-  const H = 1080 - BAND_TOP;
-  // current line
   const k = LINES.findIndex((_, i) => f >= bf(lineBeat(i)) - (i === 0 ? 3 : 7) && f < bf(lineBeat(i + 1)) - 7);
+  if (k < 0) return null;
   return (
-    <div style={{position: 'absolute', left: 0, top: BAND_TOP, width: 1920, height: H,
-      transform: `translateY(${(1 - inP) * (H + 30) + outP * (H + 30)}px)`}}>
-      {/* bar */}
-      <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(180deg, #ffffff 0%, #f3f0ff 100%)',
-        boxShadow: '0 -10px 30px rgba(27,36,99,0.28)'}} />
-      <div style={{position: 'absolute', left: 0, top: -8, width: 1920, height: 10, background: sec.color}} />
-      {/* progress of the song */}
-      <div style={{position: 'absolute', left: 0, top: -8, height: 10, width: 1920 * interpolate(f, [bf(6), bf(END_BEAT)], [0, 1], clamp),
-        background: '#ffe14d'}} />
-      {/* section chip (left) */}
-      <div style={{position: 'absolute', left: 24, top: 0, height: H, width: 300, display: 'flex', alignItems: 'center', gap: 14,
-        transformOrigin: '0% 50%', transform: `perspective(600px) rotateX(${(1 - flip) * 90}deg)`}}>
-        <ShapeIcon kind={key} size={78} fill={sec.color} stroke={NAVY} sw={5}
-          style={{transform: `rotate(${Math.sin(f / 12) * 8}deg) scale(${1 + 0.08 * pulse})`}} />
-        <div style={{display: 'flex', flexDirection: 'column'}}>
-          <div style={{fontFamily: HEAD, fontSize: key === 'para' ? 31 : 44, color: sec.color, lineHeight: 1, ...outline(2.5, NAVY)}}>{sec.name}</div>
-          {vi && <div style={{fontFamily: BODY, fontWeight: 700, fontSize: 24, color: NAVY, lineHeight: 1.3}}>{sec.vi}</div>}
-        </div>
-      </div>
-      <div style={{position: 'absolute', left: 330, top: 18, width: 3, height: H - 36, background: 'rgba(27,36,99,0.12)'}} />
-      {/* mic + beat bars (right) */}
-      <div style={{position: 'absolute', right: 26, top: 0, height: H, display: 'flex', alignItems: 'center', gap: 10}}>
-        <div style={{fontSize: 54, transform: `rotate(${-12 + pulse * 10}deg) scale(${1 + pulse * 0.1})`}}>🎤</div>
-        <div style={{display: 'flex', alignItems: 'flex-end', gap: 6, height: 70}}>
-          {[0, 1, 2, 3].map((i) => {
-            const h = 14 + 54 * Math.abs(Math.sin(f / (4 + i * 0.7) + i * 1.3)) * (0.45 + 0.55 * pulse);
-            return <div key={i} style={{width: 14, height: h, borderRadius: 7, background: [sec.color, '#ffe14d', '#1d63ff', '#2ecc71'][i], border: `3px solid ${NAVY}`}} />;
-          })}
-        </div>
-      </div>
-      <div style={{position: 'absolute', right: 180, top: 18, width: 3, height: H - 36, background: 'rgba(27,36,99,0.12)'}} />
-      {k >= 0 && <LyricLine k={k} f={f} vi={vi} H={H} />}
+    <div style={{position: 'absolute', left: 0, bottom: BOX_BOTTOM, width: 1920, display: 'flex', justifyContent: 'center',
+      transform: `translateY(${(1 - inP) * 240 + outP * 240}px)`}}>
+      <LyricLine k={k} f={f} vi={vi} />
     </div>
   );
 };
 
-const LyricLine: React.FC<{k: number; f: number; vi: boolean; H: number}> = ({k, f, vi, H}) => {
+const LyricLine: React.FC<{k: number; f: number; vi: boolean}> = ({k, f, vi}) => {
   const L = LINES[k];
   const s0 = k === 0 ? bf(lineBeat(0)) - 3 : bf(lineBeat(k)) - 7, s1 = bf(lineBeat(k + 1)) - 7;
   const outP = interpolate(f, [s1 - 5, s1], [0, 1], clamp);
+  const boxP = pop(f, s0 - 1, 10, 200);
   const col = SECS[L.sec];
   const times = L.words.map((w) => bf(lineBeat(k) + w[0]));
   const ends = times.map((t, i) => (i < times.length - 1 ? times[i + 1] : t + bf(lineBeat(k) + 2) - bf(lineBeat(k))));
   const chars = L.words.map((w) => w[1]).join(' ').length;
-  const fs = chars > 30 ? 60 : 66;
+  const fs = (chars > 30 ? 78 : 86) + (vi ? 0 : 10);
   const viIn = interpolate(f, [s0 + 3, s0 + 12], [0, 1], clamp);
   return (
-    <div style={{position: 'absolute', left: 345, width: 1375, top: 0, height: H, display: 'flex', flexDirection: 'column',
-      alignItems: 'center', justifyContent: 'center', opacity: 1 - outP, transform: `translateY(${outP * -20}px)`}}>
-      <div style={{display: 'flex', columnGap: 22, alignItems: 'baseline', whiteSpace: 'nowrap', height: vi ? 70 : 100, marginTop: vi ? 0 : 4}}>
+    <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center',
+      padding: vi ? '6px 46px 12px' : '10px 50px 12px', borderRadius: 32,
+      background: 'rgba(255,255,255,0.94)', border: `6px solid ${col.color}`,
+      boxShadow: '0 10px 28px rgba(27,36,99,0.38)',
+      opacity: Math.min(1, boxP * 1.5) * (1 - outP),
+      transform: `scale(${0.86 + 0.14 * boxP}) translateY(${outP * 16}px)`, transformOrigin: '50% 100%'}}>
+      <div style={{display: 'flex', columnGap: 24, alignItems: 'baseline', whiteSpace: 'nowrap', height: fs * 1.08}}>
         {L.words.map(([_, w, key], i) => {
           // words run in from the right, one after another
           const a = pop(f, s0 + i * 1.6, 13, 190);
@@ -563,8 +536,8 @@ const LyricLine: React.FC<{k: number; f: number; vi: boolean; H: number}> = ({k,
           const bounce = f >= t - 1 ? 1 - b : 0;
           const lit = key ? col.color : NAVY;
           return (
-            <span key={i} style={{position: 'relative', display: 'inline-block', fontFamily: HEAD, fontSize: vi ? fs : fs + 12, lineHeight: 1.05,
-              transform: `translateX(${(1 - a) * 260}px) translateY(${-bounce * 16}px) scale(${1 + bounce * 0.22 + (cur ? 0.06 : 0)})`,
+            <span key={i} style={{position: 'relative', display: 'inline-block', fontFamily: HEAD, fontSize: fs, lineHeight: 1.05,
+              transform: `translateX(${(1 - a) * 200}px) translateY(${-bounce * 16}px) scale(${1 + bounce * 0.2 + (cur ? 0.06 : 0)})`,
               opacity: Math.min(1, a * 1.4)}}>
               <span style={{color: 'rgba(27,36,99,0.25)'}}>{w}</span>
               <span style={{position: 'absolute', left: 0, top: 0, color: lit, whiteSpace: 'nowrap', overflow: 'visible',
@@ -574,7 +547,7 @@ const LyricLine: React.FC<{k: number; f: number; vi: boolean; H: number}> = ({k,
           );
         })}
       </div>
-      {vi && <div style={{fontFamily: BODY, fontWeight: 600, fontSize: 32, color: NAVY, opacity: 0.88 * viIn, lineHeight: 1.2, marginTop: 2,
+      {vi && <div style={{fontFamily: BODY, fontWeight: 700, fontSize: 44, color: NAVY, opacity: 0.92 * viIn, lineHeight: 1.18, marginTop: 0,
         transform: `translateY(${(1 - viIn) * 14}px)`}}>{L.vi}</div>}
     </div>
   );

@@ -27,3 +27,4 @@ Mỗi video hoàn thành được ghi thêm một mục ở cuối file (tự đ
   - Ô "?" mờ che chỗ hình lớn trước khi lộ ra giúp khán giả chờ đợi, hợp quay TikTok.
 - **Mặc định mới:** kiểu `Full` là kiểu dựng ưu tiên khi cô muốn ảnh to, chi tiết hiện theo lời (đã ghi vào SKILL.md).
 - **Cô duyệt:** giữ **bản Anh – Việt** của kiểu `Full`, không cần bản TA.
+- **Cô sửa (18/12):** phụ đề **chữ to hơn, chỉ có chữ, nằm trong khung vừa khít dòng chữ**, không dùng dải trắng che hết ảnh; bỏ thẻ tên phần và micro/cột nhạc. Đã đưa vào template `Full.tsx` và SKILL.md.

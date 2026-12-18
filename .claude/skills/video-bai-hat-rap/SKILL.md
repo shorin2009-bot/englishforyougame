@@ -9,7 +9,7 @@ Người dùng: giáo viên tiếng Anh THCS (học sinh 11–15 tuổi), kênh 
 Luôn trả lời bằng **tiếng Việt**, giải thích rõ, dễ hiểu.
 
 ## Mặc định (đã được cô chốt)
-- **KIỂU MẶC ĐỊNH MỚI (12/2026): `Full` – ảnh tràn màn hình + tách lớp.** Ảnh phủ kín khung 1920×1080 (không đặt trong thẻ). Mỗi chi tiết trong ảnh (hình, số, nhãn, dòng chữ…) được **tách thành lớp riêng và hiện ra đúng lúc lời hát nhắc tới**. Hình lớn hiện qua ô kính mờ có dấu "?". Phụ đề **chạy ở dải trắng cuối màn hình**: dòng tiếng Anh (karaoke tô màu dần từng chữ) và dòng tiếng Việt bên dưới, kèm thẻ tên phần bên trái, micro + cột nhạc bên phải. Cách làm ở mục "Tách lớp ảnh" bên dưới. Kiểu cũ (`Wide`, ảnh trong khung) chỉ dùng khi cô yêu cầu.
+- **KIỂU MẶC ĐỊNH MỚI (12/2026): `Full` – ảnh tràn màn hình + tách lớp.** Ảnh phủ kín khung 1920×1080 (không đặt trong thẻ). Mỗi chi tiết trong ảnh (hình, số, nhãn, dòng chữ…) được **tách thành lớp riêng và hiện ra đúng lúc lời hát nhắc tới**. Hình lớn hiện qua ô kính mờ có dấu "?". Phụ đề ở cuối màn hình, **chữ to (tiếng Anh 78–86 px, tiếng Việt 44 px), chỉ có chữ trong một khung bo tròn vừa khít dòng chữ** (viền màu theo phần đang học). **Không dùng dải trắng che hết bề ngang, không thẻ tên phần, không micro/cột nhạc** (cô đã yêu cầu). Dòng tiếng Anh tô màu dần từng chữ, dòng tiếng Việt bên dưới. Cách làm ở mục "Tách lớp ảnh" bên dưới. Kiểu cũ (`Wide`, ảnh trong khung) chỉ dùng khi cô yêu cầu.
 - **Khổ 16:9, 1920×1080, 60 fps**, chỉ xuất **bản tiêu chuẩn** (~25 MB/phút, H.264 + AAC). **Không làm bản nhẹ**, trừ khi cô yêu cầu.
 - **Màn kết không có dòng tên kênh / "Follow"** (cô đã yêu cầu bỏ): chỉ có lời kết (ví dụ "Maths is fun!") và ô ôn lại các từ.
 - **Không có cột 4 hình bên trái** (cô đã yêu cầu bỏ). Chỉ giữ thẻ tên phần ở góc ảnh và logo + cột nhạc bên phải.
@@ -72,7 +72,7 @@ Khi cô duyệt hoặc khi đã giao bản cuối:
 6. Viết `src/fullShots.json`: mỗi câu một shot `{img, sec, sb, inT, cam, mys, els, ov}`.
    - `els`: `{n: tên sprite, t: phách trong câu, a: pop|rise|drop|wipe|sweep|fade, d: số phách (wipe/sweep), hi: [phách nảy lại]}`; `t: -99` = có sẵn từ đầu (câu lặp lại).
    - `mys`: ô kính mờ "?" che chỗ hình to sắp hiện (`kind: circle|tri|square|para`, `el`: sprite lấy khung).
-   - `cam`: `[phách, zoom, x, y]` (tọa độ ảnh gốc). Chi tiết sát mép dưới thì đẩy `y` lên để không bị dải phụ đề che (dải bắt đầu ở y = 958).
+   - `cam`: `[phách, zoom, x, y]` (tọa độ ảnh gốc). Chi tiết sát mép dưới thì đẩy `y` lên để không bị khung phụ đề che (mép trên khung khoảng y = 900). Ảnh được đẩy lên tối đa tới `COVER_Y = 940`; phần trống bên dưới tự lấp bằng ảnh phản chiếu mờ của sàn/bàn.
 7. Hiệu ứng âm thanh tự tính từ `fullShots.json`: `python3 -I sfx_times.py` in ra `--whoosh/--pop/--ding` để đưa vào `mix_audio.py`.
 
 ## Kỹ thuật đã chạy ổn
