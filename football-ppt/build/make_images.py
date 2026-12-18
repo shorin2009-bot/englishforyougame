@@ -33,11 +33,11 @@ def backgrounds():
         im = Image.open(os.path.join(SRC, "anh-luot-1", src)).convert("RGB")
         im = im.resize((1920, 1080), Image.LANCZOS).convert("RGBA")
         # logo dinh vao goc phai tren cua anh (khong dung Slide Master)
-        im.alpha_composite(logo, (1920 - logo.width - 26, 22))
+        im.alpha_composite(logo, (1920 - logo.width - 12, 12))
         im.convert("RGB").save(out(dst), quality=90, optimize=True)
 
 
-def logo_mark(size=190, opacity=0.70):
+def logo_mark(size=110, opacity=0.70):
     """Logo English For You 9X, do mo 30% (hien thi 70%), co nen trang tron nhe cho de doc."""
     lg = Image.open(os.path.join(SRC, "logo_english_for_you_9x.png")).convert("RGBA")
     lg = lg.crop(lg.getbbox())

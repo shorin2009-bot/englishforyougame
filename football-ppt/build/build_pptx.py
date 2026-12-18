@@ -654,5 +654,5 @@ def build(macro=False):
 if __name__ == "__main__":
     import sys
     build(macro=False)
-    if os.path.exists(VBA_BIN) or "--vba" in sys.argv:
+    if "--vba" in sys.argv:  # ban macro chi tao khi can
         build(macro=True)
