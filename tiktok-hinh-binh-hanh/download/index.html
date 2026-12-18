@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tải video Hình bình hành</title>
+<meta name="claude:search" content="Trang tải về video TikTok dọc 9:16 dạy Toán bằng tiếng Anh, chủ đề hình bình hành, kèm ảnh bìa. Người xem xem trước video rồi bấm nút để lưu file MP4 và ảnh thumbnail JPG. Giao diện xanh bạc hà, chữ tròn vui mắt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#c9f3e6,#0f2d27);--ink:light-dark(#1f2a44,#eef7f4);--card:light-dark(#fff,#173a33);--line:light-dark(#1f2a44,#5cc9ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(rgba(255,255,255,.35) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.35) 2px,transparent 2px);background-size:40px 40px}
+main{max-width:1000px;margin:0 auto;padding:28px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:720px){main{grid-template-columns:minmax(0,1fr)}}
+h1{font:800 44px/1.05 "Baloo 2",sans-serif;margin:0 0 8px}
+p{margin:0 0 16px;max-width:60ch}
+.media{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+video,img{width:100%;aspect-ratio:9/16;border-radius:20px;border:5px solid var(--line);background:#000;display:block;object-fit:cover}
+.lbl{font-weight:700;font-size:14px;margin-top:6px;text-align:center}
+.btns{display:grid;gap:12px;margin:18px 0}
+button{font:800 22px "Baloo 2",sans-serif;min-height:56px;border-radius:18px;border:4px solid var(--line);box-shadow:0 6px 0 var(--line);cursor:pointer;color:#1f2a44}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+button:focus-visible{outline:4px solid #ff5d5d;outline-offset:3px}
+#bv{background:#ffd23f}#bt{background:#7fe0c6}
+button:disabled{opacity:.5;cursor:default}
+#msg{min-height:24px;font-weight:700}
+.info{background:var(--card);border-radius:18px;padding:14px 18px;border:3px solid var(--line);font-size:15px}
+.info b{font-family:"Baloo 2";font-size:18px}
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>Video “Dạy Toán bằng tiếng Anh” đã xong!</h1>
+    <p>Chủ đề Hình bình hành (Toán 4, Bài 31) cho TikTok @englishforyou9x. Xem thử bên cạnh, rồi bấm nút để lưu về máy.</p>
+    <div class="btns">
+      <button id="bv">⬇ Tải video MP4 (9:16)</button>
+      <button id="bt">⬇ Tải thumbnail JPG</button>
+    </div>
+    <div id="msg" role="status"></div>
+    <div class="info"><b>Thông số</b><br>1080×1920 • 30 fps • H.264 • khoảng 44 giây.<br>Thumbnail 1080×1920, cũng có sẵn ở 1,5 giây cuối video để chọn làm ảnh bìa.</div>
+  </section>
+  <section class="media">
+    <div><video src="video.mp4" controls playsinline preload="metadata" poster="thumbnail.jpg"></video><div class="lbl">Video</div></div>
+    <div><img src="thumbnail.jpg" alt="Thumbnail: Dạy Toán bằng tiếng Anh, hình bình hành"><div class="lbl">Thumbnail</div></div>
+  </section>
+</main>
+<script>
+{
+  const msg = document.getElementById('msg');
+  const say = t => { msg.textContent = t; };
+  const dlP = window.claude?.use ? window.claude.use('downloads') : Promise.resolve(null);
+  const files = { bv: ['video.mp4', 'hinh-binh-hanh-tiktok.mp4'], bt: ['thumbnail.jpg', 'hinh-binh-hanh-thumbnail.jpg'] };
+  for (const id of Object.keys(files)) {
+    document.getElementById(id).addEventListener('click', async e => {
+      const btn = e.currentTarget;
+      const [src, name] = files[id];
+      const dl = await dlP;
+      if (!dl) { say('Không tải được ở chế độ xem này. Hãy mở trang trên claude.ai trong trình duyệt máy tính.'); return; }
+      btn.disabled = true; say('Đang chuẩn bị file...');
+      try {
+        const blob = await (await fetch(src)).blob();
+        await dl.save({ filename: name, data: blob });
+        say('Đã lưu: ' + name);
+      } catch (err) {
+        const c = err && err.code;
+        say(c === 'declined' ? 'Bạn đã huỷ tải.' : c === 'rate_limited' ? 'Đang có hộp thoại tải khác, thử lại sau giây lát.' : c === 'host_unavailable' ? 'Ứng dụng này không lưu được file, hãy mở bằng trình duyệt hoặc máy tính.' : 'Chưa tải được, thử lại nhé.');
+      } finally { btn.disabled = false; }
+    });
+  }
+}
+</script>
+</body>
+</html>
