@@ -670,7 +670,7 @@ def build(macro=False):
 
     if macro:
         s2 = S(2).notes_slide.notes_text_frame
-        s2.text = ("Bấm vào quả bóng để chơi. Trả lời ĐÚNG rồi bấm HOME thì quả bóng tự hiện dấu ✔ "
+        s2.text = ("Bấm vào quả bóng hoặc số để chơi (số đã chọn tự chuyển xám). Trả lời ĐÚNG rồi bấm HOME thì quả bóng tự hiện dấu ✔ "
                    "(cần bật macro: Enable Content). Bấm START ở slide 1 để xóa hết dấu ✔ và chơi lại.\n"
                    "Chơi xong 5 câu, bấm FINISH để sang màn hình chúc mừng.")
         tmp = os.path.join(OUTDIR, "_tmp_macro.pptx")
