@@ -14,3 +14,15 @@ Mỗi video hoàn thành được ghi thêm một mục ở cuối file (tự đ
   - Mạng chặn huggingface.co nên không chạy được whisper để kiểm tra giọng trong file nhạc → phải hỏi cô.
   - Cô **chọn bản TA** và yêu cầu **bỏ cột 4 hình bên trái** (thừa, rối) → đã bỏ khỏi template.
   - Cô yêu cầu **bỏ dòng "Cô giáo tiếng Anh thích A.I • Follow…" ở màn kết** → đã bỏ khỏi template.
+
+## 2026-12-18 · SHAPES RAP – làm lại bản `Full` (ảnh tràn màn hình + tách lớp)
+- **Yêu cầu của cô:** làm lại video **full ảnh**, cho **từng hình/chi tiết trong ảnh xuất hiện riêng đúng lúc lời hát nhắc tới** (được tự tách nhân vật, tự thêm hình), **chữ chạy cuối màn hình, Anh + Việt**.
+- **Sản phẩm:** `tiktok-video/shapes-rap/out/ShapesRap_Full_AnhViet.mp4` (65,4 s, 1920×1080, 60 fps, 25,8 MB, có thumbnail mở đầu + ảnh bìa). Ví dụ: `vi-du/shapes-rap/` (thumbnail_Full_AnhViet.jpg, doi_chieu_full.jpg).
+- **Cách làm:** tách 8 ảnh thành nền sạch + 56 sprite PNG (`scripts/tach_lop/separate.py`, LaMa ONNX tải từ media.githubusercontent.com vì huggingface bị chặn); dựng bằng `src/Full.tsx` + `fullShots.json`; tiếng pop/ding tự tính bằng `sfx_times.py`.
+- **Bài học:**
+  - Lỗ lớn: LaMa 1 lần cho ra mảng xám → dùng **onion** (nền có họa tiết) hoặc **harmonic pp** (tường, trời, bảng trắng) và **chỉ lấy màu nguồn từ nền** (X), không lấy từ tóc/da/bàn.
+  - Phải **bảo vệ nhân vật** (P) nằm chồng lên chi tiết (tay, mặt) để không bị khoét mất.
+  - Gỡ chi tiết sau phải gỡ **toàn bộ mặt nạ** của chi tiết chồng lên, nếu không sprite còn vết.
+  - Dấu hiệu nằm trên viền hình (dấu bằng nhau) phải hiện **gần như cùng lúc** với hình, tránh viền bị hở.
+  - Ô "?" mờ che chỗ hình lớn trước khi lộ ra giúp khán giả chờ đợi, hợp quay TikTok.
+- **Mặc định mới:** kiểu `Full` là kiểu dựng ưu tiên khi cô muốn ảnh to, chi tiết hiện theo lời (đã ghi vào SKILL.md).

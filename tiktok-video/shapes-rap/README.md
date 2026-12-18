@@ -5,6 +5,12 @@ Video rap/hát theo beat "Twinkle Twinkle Little Star" để học tên các hì
 
 Bản 16:9 dùng đúng lời bài hát cô giáo gửi, xuất 2 bản: `out/ShapesRap_16x9_TA.mp4` (chỉ tiếng Anh) và `out/ShapesRap_16x9_AnhViet.mp4` (Anh – Việt), mỗi bản có 1 giây thumbnail mở đầu và ảnh bìa. Bản 9:16 cũ còn dùng lời Claude tự viết, chưa cập nhật.
 
+
+**Bản mới nhất (18/12/2026): `out/ShapesRap_Full_AnhViet.mp4`.** Ảnh tràn màn hình, mỗi ảnh đã tách lớp
+(`remotion/public/layers/`) nên từng hình, số, nhãn hiện ra đúng lúc lời hát nhắc tới; phụ đề karaoke tiếng Anh
+và nghĩa tiếng Việt chạy ở dải trắng cuối màn hình. Mã: `remotion/src/Full.tsx` + `remotion/src/fullShots.json`.
+Render: `node render.mjs Full`; tiếng hiệu ứng: `python3 sfx_times.py` → `mix_audio.py`.
+
 ## Lời bài hát (1 câu = 1 câu nhạc Twinkle ≈ 5,9 giây)
 
 | # | Giây | Lời tiếng Anh | Nghĩa tiếng Việt | Ảnh |

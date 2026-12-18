@@ -9,6 +9,7 @@ Người dùng: giáo viên tiếng Anh THCS (học sinh 11–15 tuổi), kênh 
 Luôn trả lời bằng **tiếng Việt**, giải thích rõ, dễ hiểu.
 
 ## Mặc định (đã được cô chốt)
+- **KIỂU MẶC ĐỊNH MỚI (12/2026): `Full` – ảnh tràn màn hình + tách lớp.** Ảnh phủ kín khung 1920×1080 (không đặt trong thẻ). Mỗi chi tiết trong ảnh (hình, số, nhãn, dòng chữ…) được **tách thành lớp riêng và hiện ra đúng lúc lời hát nhắc tới**. Hình lớn hiện qua ô kính mờ có dấu "?". Phụ đề **chạy ở dải trắng cuối màn hình**: dòng tiếng Anh (karaoke tô màu dần từng chữ) và dòng tiếng Việt bên dưới, kèm thẻ tên phần bên trái, micro + cột nhạc bên phải. Cách làm ở mục "Tách lớp ảnh" bên dưới. Kiểu cũ (`Wide`, ảnh trong khung) chỉ dùng khi cô yêu cầu.
 - **Khổ 16:9, 1920×1080, 60 fps**, chỉ xuất **bản tiêu chuẩn** (~25 MB/phút, H.264 + AAC). **Không làm bản nhẹ**, trừ khi cô yêu cầu.
 - **Màn kết không có dòng tên kênh / "Follow"** (cô đã yêu cầu bỏ): chỉ có lời kết (ví dụ "Maths is fun!") và ô ôn lại các từ.
 - **Không có cột 4 hình bên trái** (cô đã yêu cầu bỏ). Chỉ giữ thẻ tên phần ở góc ảnh và logo + cột nhạc bên phải.
@@ -40,7 +41,7 @@ Luôn trả lời bằng **tiếng Việt**, giải thích rõ, dễ hiểu.
    - `LINES`: lời từng câu, mỗi từ kèm phách bắt đầu `[phách, 'từ', 1 = từ khóa]` và nghĩa tiếng Việt.
    - `Intro`, `EndCard` (lời kết, ví dụ "Maths is fun!"), `Thumb`.
 4. **Xem thử trước khi render**: `node stills.mjs Wide <giây...>` (cộng thêm 1 giây đoạn cover), ghép ảnh lại và tự kiểm tra: chữ không đè, ảnh khớp lời, phụ đề rõ.
-5. **Render**: `node render.mjs Wide` rồi `node render.mjs WideEN` (mỗi bản khoảng 8–10 phút cho 1 phút video, chạy nền). Nhớ báo cô đang render.
+5. **Render**: kiểu mặc định `node render.mjs Full` (Anh – Việt) / `node render.mjs FullEN` (chỉ TA); kiểu cũ `node render.mjs Wide` rồi `node render.mjs WideEN` (mỗi bản khoảng 8–10 phút cho 1 phút video, chạy nền). Nhớ báo cô đang render.
 6. **Âm thanh**: `bash scripts/make_sfx.sh sfx` rồi `python3 -I scripts/mix_audio.py --beat ... --cover 1.0 --whoosh <mốc chuyển cảnh> --pop ... --ding ...`
 7. **Xuất bản cuối** (mỗi bản một lần; dùng chung `mix.wav`):
    `bash scripts/finalize.sh ../out/Wide_silent.mp4 mix.wav ../out/<ten>_16x9_AnhViet_thumbnail.jpg ../out/<ten>_16x9_AnhViet.mp4`
@@ -55,6 +56,24 @@ Khi cô duyệt hoặc khi đã giao bản cuối:
 2. Chép thumbnail và bảng đối chiếu vào `.claude/skills/video-bai-hat-rap/vi-du/<ten-du-an>/`, kèm `README.md` ghi lời bài hát, bảng câu → ảnh và đường dẫn file video.
 3. Thêm một mục vào `.claude/skills/video-bai-hat-rap/nhat-ky.md`: ngày, tên video, nguồn, đường dẫn sản phẩm, **bài học / yêu cầu mới của cô**. Nếu cô chốt yêu cầu mới (khổ hình, phong cách…), cập nhật luôn phần "Mặc định" hoặc "Quy tắc vàng" ở trên.
 4. Nếu `src/Wide.tsx` có cải tiến dùng lại được, chép đè lên `template/src/Wide.tsx`.
+
+## Tách lớp ảnh cho kiểu `Full` (bắt buộc với kiểu mặc định)
+1. **Mô hình xóa vật (LaMa ONNX, 92 MB)**: tải từ GitHub (huggingface bị chặn):
+   `curl -L -o lama.onnx https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/inpainting_lama/inpainting_lama_2025jan.onnx`
+   rồi `pip install opencv-python-headless` (onnxruntime đã có). Đặt biến `LAMA_ONNX=<đường dẫn lama.onnx>`.
+2. Chép ảnh gốc thành `src1.jpg … srcN.jpg` vào một thư mục. Vẽ lưới tọa độ lên từng ảnh để đọc vị trí từng chi tiết.
+3. Viết hàm `spec(i, c)` trong `scripts/tach_lop/separate.py` (file hiện có là ví dụ Shapes Rap, sửa theo ảnh mới): mỗi chi tiết là `add(tên, mặt_nạ_sprite, mặt_nạ_lỗ, cách_lấp)`.
+   - Mặt nạ: `c.rect / c.ell / c.poly / c.line / c.annulus`, giao với màu (`c.yellow()`, `c.magenta()`, `c.blue_txt()`, `c.hsv_in(...)`), nới bằng `dil(...)`.
+   - Cách lấp nền: `lama` cho chi tiết nhỏ; `onion` (LaMa bóc từng lớp 36 px) cho hình to trên nền nhiều chi tiết (cửa sổ, cây); `pp` (nội suy mượt) cho hình to trên nền trơn (tường, trời, bảng trắng). **LaMa 1 lượt với lỗ to sẽ ra mảng xám, không dùng.**
+   - `P` = vùng **bảo vệ nhân vật** (tay, mặt, tóc chồng lên chi tiết) để không bị xóa. `X` = các điểm không được lấy làm màu nguồn khi lấp mượt (ví dụ chỉ cho lấy màu tường/trời, không lấy màu tóc, bàn).
+   - Mũi tên/viền phải nằm trọn trong mặt nạ (kể cả viền trắng, bóng), nếu không LaMa sẽ "vẽ lại" phần còn sót.
+4. Chạy `LAMA_ONNX=... python3 scripts/tach_lop/separate.py <thư_mục_src> <thư_mục_ra> [số ảnh]` (khoảng 4 phút cho 8 ảnh). Kết quả: `plate<i>.jpg` (nền trống), `<i>_<tên>.png` (sprite), `sprites.json`, `prev<i>.jpg` (trên: nền trống, dưới: ghép lại). **Xem kỹ từng `prev`**: nền trống không còn vết, nhân vật còn nguyên.
+5. Chép `plate*.jpg` + `*.png` vào `public/layers/`, `sprites.json` vào `src/`.
+6. Viết `src/fullShots.json`: mỗi câu một shot `{img, sec, sb, inT, cam, mys, els, ov}`.
+   - `els`: `{n: tên sprite, t: phách trong câu, a: pop|rise|drop|wipe|sweep|fade, d: số phách (wipe/sweep), hi: [phách nảy lại]}`; `t: -99` = có sẵn từ đầu (câu lặp lại).
+   - `mys`: ô kính mờ "?" che chỗ hình to sắp hiện (`kind: circle|tri|square|para`, `el`: sprite lấy khung).
+   - `cam`: `[phách, zoom, x, y]` (tọa độ ảnh gốc). Chi tiết sát mép dưới thì đẩy `y` lên để không bị dải phụ đề che (dải bắt đầu ở y = 958).
+7. Hiệu ứng âm thanh tự tính từ `fullShots.json`: `python3 -I sfx_times.py` in ra `--whoosh/--pop/--ding` để đưa vào `mix_audio.py`.
 
 ## Kỹ thuật đã chạy ổn
 - Remotion 4 + `/usr/bin/google-chrome`, concurrency 4, render 60 fps (K = 2, mọi mốc thời gian tính theo đơn vị 30 fps), crf 17, rồi nén 2-pass ở 2950k.
