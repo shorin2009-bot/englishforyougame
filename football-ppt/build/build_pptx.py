@@ -19,7 +19,8 @@ from pptx.util import Emu, Inches, Pt
 HERE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(HERE, "assets", "img")
 AUD = os.path.join(HERE, "assets", "audio")
-OUTFILE = os.path.join(os.path.dirname(HERE), "Football_Challenge.pptx")
+OUTDIR = os.path.dirname(HERE)
+VBA_BIN = os.path.join(HERE, "assets", "vbaProject.bin")
 
 SW, SH = 13.333, 7.5  # kich thuoc slide (inch)
 random.seed(11)
@@ -387,14 +388,53 @@ def confetti(slide, tl, n, t0, t_spread, repeat=None):
         tl.add(t, s, "spin", dur=dur, deg=random.choice([360, 540, 720]) * random.choice([1, -1]), **kw)
 
 
-def home_button(slide, target, label="HOME"):
+def home_button(slide, target, label="HOME", macro=None):
     b = pic(slide, "btn_home", 0.3, 0.25, w=2.1, label=label)
-    b.click_action.target_slide = target
+    if macro:
+        set_macro(b, macro)
+    else:
+        b.click_action.target_slide = target
     return b
 
 
+def set_macro(shape, name):
+    """Gan hanh dong 'Run macro' khi bam vao hinh."""
+    cNvPr = shape._element.xpath("./*[1]/p:cNvPr")[0]
+    for old in cNvPr.findall(qn("a:hlinkClick")):
+        cNvPr.remove(old)
+    cNvPr.insert(0, etree.fromstring(f'<a:hlinkClick {NS} r:id="" action="ppaction://macro?name={name}"/>'))
+
+
+def hide_shape(shape):
+    shape._element.xpath("./*[1]/p:cNvPr")[0].set("hidden", "1")
+
+
+def to_pptm(src, dst):
+    """Chuyen .pptx thanh .pptm: them vbaProject.bin + khai bao loai noi dung + quan he."""
+    import zipfile
+    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "[Content_Types].xml":
+                t = data.decode("utf-8")
+                t = t.replace("application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                              "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml")
+                t = t.replace("</Types>", '<Override PartName="/ppt/vbaProject.bin" '
+                                          'ContentType="application/vnd.ms-office.vbaProject"/></Types>')
+                data = t.encode("utf-8")
+            elif item.filename == "ppt/_rels/presentation.xml.rels":
+                t = data.decode("utf-8")
+                t = t.replace("</Relationships>", '<Relationship Id="rIdVbaProject1" '
+                              'Type="http://schemas.microsoft.com/office/2006/relationships/vbaProject" '
+                              'Target="vbaProject.bin"/></Relationships>')
+                data = t.encode("utf-8")
+            zout.writestr(item, data)
+        with open(VBA_BIN, "rb") as f:
+            zout.writestr("ppt/vbaProject.bin", f.read())
+
+
 # ============================================================ DUNG SLIDE
-def build():
+def build(macro=False):
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(SW), Inches(SH)
     blank = prs.slide_layouts[6]
@@ -414,7 +454,10 @@ def build():
     sub = pic(s, "t_subtitle", 4.42, 4.05, w=4.5, label="Subtitle")
     start = pic(s, "btn_start", 4.92, 5.35, w=3.5, label="START button")
     add_background_music(s, tl, prs)
-    links.append((start, 2))
+    if macro:
+        set_macro(start, "StartGame")
+    else:
+        links.append((start, 2))
     tl.add(0, t1, "drop_in", 900, sound="intro", bounce=True)
     tl.add(350, t2, "drop_in", 900, bounce=True)
     tl.add(1100, sub, "fade_in", 600)
@@ -448,7 +491,10 @@ def build():
         write(badge, str(i + 1), size=28, color="FFFFFF", margins=0)
         shadow(badge, 6, 3, 45)
         tl.add(600 + 150 * i, badge, "pop_in", 450, sound="pop" if i == 0 else None)
-        tl.trigger(badge, 0, over, "pop_in", 450, sound="pop")
+        if macro:
+            hide_shape(over)  # macro se hien dau tick khi tra loi dung
+        else:
+            tl.trigger(badge, 0, over, "pop_in", 450, sound="pop")
     tl.commit("fade", "med")
     s.notes_slide.notes_text_frame.text = (
         "Bấm vào quả bóng để chơi câu hỏi của cầu thủ đó.\n"
@@ -535,7 +581,7 @@ def build():
                 tl.add(1520, word, "pop_in", 700, sound="goal")
                 tl.add(1900, player, "rise_in", 650)
                 tl.add(2400, word, "scale", 520, by=108, autorev=True, repeat="indefinite")
-                hb = home_button(s, S(2))
+                hb = home_button(s, S(2), macro=f"GoalHome{i + 1}" if macro else None)
                 tl.add(2600, hb, "pop_in", 450)
                 s.notes_slide.notes_text_frame.text = "Trả lời ĐÚNG. Bấm HOME để quay lại chọn bóng."
             else:
@@ -589,9 +635,24 @@ def build():
     for shape, n in links:
         shape.click_action.target_slide = S(n)
 
-    prs.save(OUTFILE)
-    print("Saved", OUTFILE)
+    if macro:
+        s2 = S(2).notes_slide.notes_text_frame
+        s2.text = ("Bấm vào quả bóng để chơi. Trả lời ĐÚNG rồi bấm HOME thì quả bóng tự hiện dấu ✔ "
+                   "(cần bật macro: Enable Content). Bấm START ở slide 1 để xóa hết dấu ✔ và chơi lại.\n"
+                   "Chơi xong 5 câu, bấm FINISH để sang màn hình chúc mừng.")
+        tmp = os.path.join(OUTDIR, "_tmp_macro.pptx")
+        prs.save(tmp)
+        out = os.path.join(OUTDIR, "Football_Challenge_tu_dong_tick.pptm")
+        to_pptm(tmp, out)
+        os.remove(tmp)
+    else:
+        out = os.path.join(OUTDIR, "Football_Challenge.pptx")
+        prs.save(out)
+    print("Saved", out)
 
 
 if __name__ == "__main__":
-    build()
+    import sys
+    build(macro=False)
+    if os.path.exists(VBA_BIN) or "--vba" in sys.argv:
+        build(macro=True)
