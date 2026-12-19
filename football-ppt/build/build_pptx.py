@@ -494,7 +494,6 @@ def to_pptm(src, dst):
 # ============================================================ DUNG SLIDE
 def build(macro=False):
     prs = Presentation()
-    set_link_colors(prs)
     prs.slide_width, prs.slide_height = Inches(SW), Inches(SH)
     blank = prs.slide_layouts[6]
     snd = Sounds(prs)
@@ -550,11 +549,6 @@ def build(macro=False):
             over = pic(s, "played_overlay", cx - ball_r, ball_y - ball_r, w=2 * ball_r,
                        label=f"Played mark {i + 1}")
             hide_shape(over)  # macro se hien dau tick khi tra loi dung
-        else:
-            # Lam mo bong + so tu dong (khong macro): phu len 1 dau "█" rat to la CHU CO LINK toi slide GOAL
-            # cua qua nay. Mau link chua bam = trong suot (khong thay); khi slide GOAL da duoc mo qua dap an
-            # dung, PowerPoint doi sang mau "da xem" = trang mo 70% -> qua bong va so bi lam mo.
-            veil_column(s, cx, 3.9, 8.2, 2.3, S(4 + 3 * i), f"Fade ball {i + 1}")
         # vung bam trong suot nam tren cung: bam bong / so deu vao cau hoi (khong bam trung link mo)
         hot = box(s, cx - ball_r, ball_y - ball_r, 2 * ball_r, 2 * ball_r, fill="FFFFFF", alpha=0,
                   shape=MSO_SHAPE.OVAL, label=f"Ball {i + 1} (bam de choi)")
@@ -565,9 +559,7 @@ def build(macro=False):
     tl.commit("fade", "med")
     s.notes_slide.notes_text_frame.text = (
         "Bấm vào quả bóng (hoặc số 1–5) để chơi câu hỏi của cầu thủ đó.\n"
-        "Trả lời ĐÚNG rồi bấm HOME: quả bóng và số của câu đó tự bị làm mờ, không cần bấm gì. "
-        "Trả lời sai thì bóng vẫn rõ, có thể chơi lại quả đó.\n"
-        "Bóng mờ giữ suốt buổi trình chiếu. Muốn chơi ván mới: đóng file rồi mở lại.\n"
+        "Trả lời ĐÚNG rồi bấm HOME để quay lại đây chọn quả khác. Trả lời sai thì bấm BACK để chọn lại.\n"
         "Chơi xong 5 câu, bấm FINISH để sang màn hình chúc mừng.")
 
     # ---------------------------------------------------- SLIDE 3-17: cau hoi
