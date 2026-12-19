@@ -80,8 +80,37 @@ def shadow(shape, blur=10, dist=5, alpha=40):
 
 
 
-CHECK_BG = "FFFFFF"      # theme hlink: link chua bam = trang (an tren o tron trang)
-CHECK_ON = "1FAA3A"      # theme folHlink: da toi slide GOAL = chu GOAL! xanh la
+# Mau link trong theme (dung de lam mo bong tu dong, khong macro):
+LINK_COLOR = ("FFFFFF", 0)          # chua bam: trong suot hoan toan
+VISITED_COLOR = ("F2F2F2", 72)      # da toi slide GOAL: lop trang mo 72%
+BLOCK_W = 0.706                     # be rong dau █ (Arial/Liberation, theo em)
+BLOCK_DY = 0.094                    # tam dau █ thap hon tam hop chu khi can giua (do tren LibreOffice)
+
+
+def veil_column(slide, cx, top, bottom, width, target_slide, label):
+    """Cot mo: dau █ co link (mau theo theme hlink/folHlink) phu tu `top` toi `bottom`, rong `width`.
+    Dau █ rat cao nen lech vai mm theo chieu doc van phu kin bong va so."""
+    size = width * 72 / BLOCK_W                          # co chu (pt)
+    h = size * 1.4 / 72
+    cy = (top + bottom) / 2 - BLOCK_DY * size / 72
+    w = width * 1.3
+    tb = slide.shapes.add_textbox(Inches(cx - w / 2), Inches(cy - h / 2), Inches(w), Inches(h))
+    tb.name = label
+    tf = tb.text_frame
+    tf.word_wrap = False
+    tf.auto_size = None
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    for side in ("left", "right", "top", "bottom"):
+        setattr(tf, "margin_" + side, 0)
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.CENTER
+    p.line_spacing = 1.0
+    r = p.add_run()
+    r.text = "\u2588"
+    r.font.size = Pt(size)
+    r.font.name = "Arial"
+    text_link(slide, tb, target_slide)
+    return tb
 
 
 def text_link(slide, shape, target_slide):
@@ -99,11 +128,12 @@ def text_link(slide, shape, target_slide):
 
 
 def set_link_colors(prs):
-    """Doi mau hyperlink trong theme: chua bam = xanh dam, da bam = xam."""
+    """Doi mau hyperlink trong theme: chua bam = trong suot, da bam = trang mo."""
     theme = prs.slide_master.part.part_related_by(RT.THEME)
     xml = theme.blob.decode("utf-8")
-    for tag, val in (("hlink", CHECK_BG), ("folHlink", CHECK_ON)):
-        xml = re.sub(rf"<a:{tag}>.*?</a:{tag}>", f'<a:{tag}><a:srgbClr val="{val}"/></a:{tag}>', xml, flags=re.S)
+    for tag, (val, alpha) in (("hlink", LINK_COLOR), ("folHlink", VISITED_COLOR)):
+        clr = f'<a:srgbClr val="{val}"><a:alpha val="{alpha * 1000}"/></a:srgbClr>'
+        xml = re.sub(rf"<a:{tag}>.*?</a:{tag}>", f"<a:{tag}>{clr}</a:{tag}>", xml, flags=re.S)
     theme._blob = xml.encode("utf-8")
 
 def box(slide, x, y, w, h, fill=None, line=None, line_w=0, shape=MSO_SHAPE.ROUNDED_RECTANGLE,
@@ -511,39 +541,33 @@ def build(macro=False):
     ball_y, ball_r = 5.45, 0.97
     for i, q in enumerate(QUESTIONS):
         cx = ball_x[i]
-        hot = box(s, cx - ball_r, ball_y - ball_r, 2 * ball_r, 2 * ball_r, fill="FFFFFF", alpha=0,
-                  shape=MSO_SHAPE.OVAL, label=f"Ball {i + 1} (bam de choi)")
-        links.append((hot, 3 + 3 * i))
         badge = box(s, cx - 0.45, 6.58, 0.9, 0.9, fill=TEAM_RGB[q["color"]], line="FFFFFF", line_w=5,
                     shape=MSO_SHAPE.OVAL, label=f"Ball number {i + 1}")
         write(badge, str(i + 1), size=40, color="FFFFFF", margins=0)
         shadow(badge, 6, 3, 45)
-        links.append((badge, 3 + 3 * i))
         tl.add(600 + 150 * i, badge, "pop_in", 450, sound="pop" if i == 0 else None)
         if macro:
             over = pic(s, "played_overlay", cx - ball_r, ball_y - ball_r, w=2 * ball_r,
                        label=f"Played mark {i + 1}")
             hide_shape(over)  # macro se hien dau tick khi tra loi dung
         else:
-            # O tick tu dong (khong macro): dau ✔ la chu co link toi slide GOAL cua qua bong nay.
-            # Mau link chua bam = trang (trung nen o tron -> khong thay), da toi slide GOAL = xanh la.
-            # PowerPoint to mau "da xem" cho moi link chi toi slide da duoc mo qua link (dap an dung).
-            ck = box(s, cx - 0.78, ball_y - 1.62, 1.56, 0.6, fill=CHECK_BG, line=TEAM_RGB[q["color"]],
-                     line_w=5, radius=0.5, label=f"Goal box {i + 1}")
-            write(ck, "GOAL!", size=24, color=CHECK_BG, margins=0, font="Arial Black")
-            text_link(s, ck, S(4 + 3 * i))
-            shadow(ck, 5, 2, 40)
-            tl.add(800 + 150 * i, ck, "pop_in", 400)
-            # tam che trong suot: bam vao o GOAL cung la chon bong (khong nhay thang toi slide GOAL)
-            cover = box(s, cx - 0.78, ball_y - 1.62, 1.56, 0.6, fill="FFFFFF", alpha=0,
-                        label=f"Goal box {i + 1} cover")
-            links.append((cover, 3 + 3 * i))
+            # Lam mo bong + so tu dong (khong macro): phu len 1 dau "█" rat to la CHU CO LINK toi slide GOAL
+            # cua qua nay. Mau link chua bam = trong suot (khong thay); khi slide GOAL da duoc mo qua dap an
+            # dung, PowerPoint doi sang mau "da xem" = trang mo 70% -> qua bong va so bi lam mo.
+            veil_column(s, cx, 3.9, 8.2, 2.3, S(4 + 3 * i), f"Fade ball {i + 1}")
+        # vung bam trong suot nam tren cung: bam bong / so deu vao cau hoi (khong bam trung link mo)
+        hot = box(s, cx - ball_r, ball_y - ball_r, 2 * ball_r, 2 * ball_r, fill="FFFFFF", alpha=0,
+                  shape=MSO_SHAPE.OVAL, label=f"Ball {i + 1} (bam de choi)")
+        links.append((hot, 3 + 3 * i))
+        hot_n = box(s, cx - 0.45, 6.58, 0.9, 0.9, fill="FFFFFF", alpha=0, shape=MSO_SHAPE.OVAL,
+                    label=f"Ball number {i + 1} (bam de choi)")
+        links.append((hot_n, 3 + 3 * i))
     tl.commit("fade", "med")
     s.notes_slide.notes_text_frame.text = (
         "Bấm vào quả bóng (hoặc số 1–5) để chơi câu hỏi của cầu thủ đó.\n"
-        "Trả lời ĐÚNG rồi bấm HOME: ô trắng phía trên quả bóng tự hiện chữ GOAL! màu xanh, không cần bấm gì. "
-        "Trả lời sai thì ô vẫn trống, có thể chơi lại quả đó.\n"
-        "Chữ GOAL! giữ suốt buổi trình chiếu. Muốn chơi ván mới (xóa hết): đóng file rồi mở lại.\n"
+        "Trả lời ĐÚNG rồi bấm HOME: quả bóng và số của câu đó tự bị làm mờ, không cần bấm gì. "
+        "Trả lời sai thì bóng vẫn rõ, có thể chơi lại quả đó.\n"
+        "Bóng mờ giữ suốt buổi trình chiếu. Muốn chơi ván mới: đóng file rồi mở lại.\n"
         "Chơi xong 5 câu, bấm FINISH để sang màn hình chúc mừng.")
 
     # ---------------------------------------------------- SLIDE 3-17: cau hoi
