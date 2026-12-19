@@ -599,7 +599,6 @@ def build(macro=False):
             shadow(b, 6, 3, 40)
             links.append((b, n_ok if k == q["ans"] else n_bad))
             tl.add(900 + 140 * k, b, "pop_in", 450, sound="pop")
-        hb = home_button(s, S(2))
         tl.commit("fade", "med")
         s.notes_slide.notes_text_frame.text = (
             f"Câu {i + 1} – cầu thủ số {q['num']}. Đáp án đúng: {letters[q['ans']]}. {q['opts'][q['ans']]}.\n"
@@ -658,20 +657,15 @@ def build(macro=False):
                 tl.add(1470, k_catch, "path", 250, path="M 0 0 L 0.006 0.01 E", decel=80000)
                 player = pic(s, q["sad"] + ".png", -0.35, 3.0, h=4.5, label=f"Player {q['num']} sad")
                 word = pic(s, "t_ohno", 3.82, 0.3, w=5.7, label="OH NO!")
-                ansbox = box(s, 6.55, 6.25, 6.45, 0.95, fill="FFFFFF", alpha=95, line="2E9E3E", line_w=4,
-                             radius=0.4, label="Correct answer")
-                write(ansbox, [("Correct answer:  ", NAVY),
-                               (f"{letters[q['ans']]}. {q['opts'][q['ans']]}", "1B8A2E")], size=26)
-                shadow(ansbox, 8, 3, 40)
                 tl.add(1800, word, "pop_in", 700, sound="ohno")
                 tl.add(2000, player, "rise_in", 650)
-                tl.add(2900, ansbox, "zoom_in", 450)
                 tl.add(2600, word, "spin", 260, deg=6, autorev=True, repeat="3000")
-                hb = home_button(s, S(2))
-                tl.add(3300, hb, "pop_in", 450)
+                hb = pic(s, "btn_back", 0.3, 0.25, w=2.1, label="BACK")
+                hb.click_action.target_slide = S(n_q)
+                tl.add(3000, hb, "pop_in", 450)
                 s.notes_slide.notes_text_frame.text = (
-                    f"Trả lời SAI. Đáp án đúng: {letters[q['ans']]}. {q['opts'][q['ans']]}. "
-                    "Bấm HOME để quay lại chọn bóng.")
+                    f"Trả lời SAI. Bấm BACK để quay lại câu hỏi và chọn lại "
+                    f"(đáp án đúng: {letters[q['ans']]}. {q['opts'][q['ans']]}).")
             tl.commit("fade", "fast")
 
     # ---------------------------------------------------- SLIDE 18: chuc mung

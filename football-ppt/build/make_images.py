@@ -205,6 +205,10 @@ def button(text, name, c_top, c_bottom, border, w=760, h=230, icon=None, fsize=1
             rr = s / 2 if k % 2 == 0 else s / 4.6
             pts.append((cx + rr * math.cos(ang), cyy + rr * math.sin(ang)))
         d.polygon(pts, fill=(255, 236, 120), outline=border)
+    elif icon == "back":
+        s = icon_w
+        d.polygon([(x0 + s * 0.85, cy - s * 0.45), (x0 + s * 0.85, cy + s * 0.45), (x0 + s * 0.05, cy)],
+                  fill=(255, 255, 255))
     elif icon == "play":
         s = icon_w
         d.polygon([(x0 + s * 0.15, cy - s * 0.45), (x0 + s * 0.15, cy + s * 0.45), (x0 + s * 0.95, cy)],
@@ -240,11 +244,12 @@ def build():
     print("GOAL", art_text("GOAL!", 300, (255, 250, 150), (255, 150, 0), (190, 20, 20), "t_goal", tilt=4))
     print("OHNO", art_text("OH NO!", 260, (200, 235, 255), (60, 140, 255), (20, 30, 110), "t_ohno", tilt=-4))
     print("CONGRATS", art_text("CONGRATULATIONS!", 170, (255, 250, 160), (255, 150, 30), (150, 20, 80), "t_congrats"))
-    print("CHOOSE", art_text("CHOOSE A BALL!", 150, (255, 255, 255), (255, 225, 90), (20, 70, 160), "t_choose"))
-    print("CHAMP", art_text("YOU ARE THE CHAMPIONS!", 100, (255, 255, 255), (190, 240, 255), (20, 70, 160), "t_champions"))
-    print("SUB", art_text("ENGLISH QUIZ GAME", 90, (255, 255, 255), (220, 240, 255), (20, 70, 160), "t_subtitle"))
+    print("CHOOSE", art_text("CHOOSE A BALL!", 150, (255, 236, 110), (255, 120, 0), (20, 60, 150), "t_choose"))
+    print("CHAMP", art_text("YOU ARE THE CHAMPIONS!", 100, (255, 236, 110), (255, 120, 0), (20, 60, 150), "t_champions"))
+    print("SUB", art_text("ENGLISH QUIZ GAME", 90, (150, 235, 255), (0, 120, 255), (10, 30, 100), "t_subtitle"))
     print(button("START", "btn_start", (120, 235, 80), (25, 150, 40), (10, 80, 20), icon="play", w=780, h=240, fsize=140))
     print(button("HOME", "btn_home", (255, 190, 70), (240, 110, 20), (120, 45, 0), icon="home", w=560, h=190, fsize=104))
+    print(button("BACK", "btn_back", (120, 200, 255), (30, 110, 230), (10, 40, 120), icon="back", w=560, h=190, fsize=104))
     print(button("FINISH", "btn_finish", (255, 110, 150), (200, 30, 90), (100, 0, 40), icon="star", w=620, h=190, fsize=104))
     print(button("PLAY AGAIN", "btn_again", (120, 200, 255), (30, 110, 230), (10, 40, 120), icon="play", w=820, h=200, fsize=104))
     played_overlay()
