@@ -221,6 +221,17 @@ def button(text, name, c_top, c_bottom, border, w=760, h=230, icon=None, fsize=1
     return img.size
 
 
+def done_overlay():
+    """Lop phu lam mo qua bong da tra loi dung (trang mo, vien mem)."""
+    S = 600
+    a = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(a).ellipse([24, 24, S - 24, S - 24], fill=190)
+    a = a.filter(ImageFilter.GaussianBlur(9))
+    img = Image.new("RGBA", (S, S), (238, 244, 238, 0))
+    img.putalpha(a)
+    img.resize((300, 300), Image.LANCZOS).save(out("done_overlay.png"))
+
+
 def played_overlay():
     S = 600
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
@@ -253,6 +264,7 @@ def build():
     print(button("FINISH", "btn_finish", (255, 110, 150), (200, 30, 90), (100, 0, 40), icon="star", w=620, h=190, fsize=104))
     print(button("PLAY AGAIN", "btn_again", (120, 200, 255), (30, 110, 230), (10, 40, 120), icon="play", w=820, h=200, fsize=104))
     played_overlay()
+    done_overlay()
     music_icon()
 
 

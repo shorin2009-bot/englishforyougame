@@ -3,6 +3,7 @@
 Chay:  python3 make_audio.py && python3 make_images.py && python3 build_pptx.py
 """
 import os
+from itertools import combinations
 import random
 import re
 
@@ -492,17 +493,38 @@ def to_pptm(src, dst):
 
 
 # ============================================================ DUNG SLIDE
-def build(macro=False):
+def build():
+    """Khong dung macro. PowerPoint khong nho duoc qua nao da tra loi dung khi quay lai slide,
+    nen dung san man hinh chon bong cho MOI truong hop (qua nao da xong) va moi duong di toi no.
+    Hoc sinh / giao vien thay nhu game 18 slide binh thuong."""
+    global INTRO, FINAL, MENU
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(SW), Inches(SH)
     blank = prs.slide_layouts[6]
     snd = Sounds(prs)
-    slides = [prs.slides.add_slide(blank) for _ in range(18)]
-    S = lambda n: slides[n - 1]  # noqa: E731  (so slide tinh tu 1)
-    links = []  # (shape, so slide dich) - gan sau
+    links = []  # (shape, slide dich) - gan sau
+    N = len(QUESTIONS)
+    letters = "ABCD"
+
+    # ---- tao san tat ca slide theo thu tu (de gan lien ket)
+    new = lambda: prs.slides.add_slide(blank)  # noqa: E731
+    INTRO = new()
+    MENU = {(frozenset(), None): new()}            # slide 2: man hinh chon bong luc dau
+    states = [frozenset(c) for r in range(N + 1) for c in combinations(range(N), r)]
+    for done in states:
+        for last in sorted(done):
+            MENU[(done, last)] = new()             # man hinh chon bong ngay sau khi tra loi dung cau `last`
+    QS, GOAL = {}, {}
+    for done in states:
+        for i in range(N):
+            if i not in done:
+                QS[(done, i)] = new()
+                GOAL[(done, i)] = new()
+    WRONG = {i: new() for i in range(N)}
+    FINAL = new()
 
     # ---------------------------------------------------- SLIDE 1: gioi thieu
-    s = S(1)
+    s = INTRO
     tl = Timeline(s, snd)
     pic(s, "bg_stadium.jpg", 0, 0, SW, SH, label="Background")
     p_red = pic(s, "happy_red7", -0.4, 3.45, h=4.1, label="Player 7")
@@ -512,10 +534,7 @@ def build(macro=False):
     sub = pic(s, "t_subtitle", 4.42, 4.05, w=4.5, label="Subtitle")
     start = pic(s, "btn_start", 4.92, 5.35, w=3.5, label="START button")
     add_background_music(s, tl, prs)
-    if macro:
-        set_macro(start, "StartGame")
-    else:
-        links.append((start, 2))
+    links.append((start, MENU[(frozenset(), None)]))
     tl.add(0, t1, "drop_in", 900, sound="intro", bounce=True)
     tl.add(350, t2, "drop_in", 900, bounce=True)
     tl.add(1100, sub, "fade_in", 600)
@@ -527,48 +546,58 @@ def build(macro=False):
     s.notes_slide.notes_text_frame.text = (
         "Trình chiếu từ đầu (F5). Bấm START để vào màn hình chọn bóng.")
 
-    # ---------------------------------------------------- SLIDE 2: chon bong
-    s = S(2)
-    tl = Timeline(s, snd)
-    pic(s, "bg_choose.jpg", 0, 0, SW, SH, label="Background")
-    banner = pic(s, "t_choose", 3.47, 0.3, w=6.4, label="CHOOSE A BALL")
-    fin = pic(s, "btn_finish", 0.3, 0.3, w=2.2, label="FINISH button")
-    links.append((fin, 18))
-    tl.add(0, banner, "drop_in", 800, sound="whistle", bounce=True)
-    tl.add(1500, fin, "fade_in", 500)
+
+    # ---------------------------------------------------- MAN HINH CHON BONG (moi truong hop)
     ball_x = [2.06, 4.37, 6.66, 8.96, 11.25]
     ball_y, ball_r = 5.45, 0.97
-    for i, q in enumerate(QUESTIONS):
-        cx = ball_x[i]
-        badge = box(s, cx - 0.45, 6.58, 0.9, 0.9, fill=TEAM_RGB[q["color"]], line="FFFFFF", line_w=5,
-                    shape=MSO_SHAPE.OVAL, label=f"Ball number {i + 1}")
-        write(badge, str(i + 1), size=40, color="FFFFFF", margins=0)
-        shadow(badge, 6, 3, 45)
-        tl.add(600 + 150 * i, badge, "pop_in", 450, sound="pop" if i == 0 else None)
-        if macro:
-            over = pic(s, "played_overlay", cx - ball_r, ball_y - ball_r, w=2 * ball_r,
-                       label=f"Played mark {i + 1}")
-            hide_shape(over)  # macro se hien dau tick khi tra loi dung
-        # vung bam trong suot nam tren cung: bam bong / so deu vao cau hoi (khong bam trung link mo)
-        hot = box(s, cx - ball_r, ball_y - ball_r, 2 * ball_r, 2 * ball_r, fill="FFFFFF", alpha=0,
-                  shape=MSO_SHAPE.OVAL, label=f"Ball {i + 1} (bam de choi)")
-        links.append((hot, 3 + 3 * i))
-        hot_n = box(s, cx - 0.45, 6.58, 0.9, 0.9, fill="FFFFFF", alpha=0, shape=MSO_SHAPE.OVAL,
-                    label=f"Ball number {i + 1} (bam de choi)")
-        links.append((hot_n, 3 + 3 * i))
-    tl.commit("fade", "med")
-    s.notes_slide.notes_text_frame.text = (
-        "Bấm vào quả bóng (hoặc số 1–5) để chơi câu hỏi của cầu thủ đó.\n"
-        "Trả lời ĐÚNG rồi bấm HOME để quay lại đây chọn quả khác. Trả lời sai thì bấm BACK để chọn lại.\n"
-        "Chơi xong 5 câu, bấm FINISH để sang màn hình chúc mừng.")
+    for (done, last), s in MENU.items():
+        tl = Timeline(s, snd)
+        pic(s, "bg_choose.jpg", 0, 0, SW, SH, label="Background")
+        banner = pic(s, "t_choose", 3.47, 0.3, w=6.4, label="CHOOSE A BALL")
+        fin = pic(s, "btn_finish", 0.3, 0.3, w=2.2, label="FINISH button")
+        links.append((fin, FINAL))
+        tl.add(0, banner, "drop_in", 800, sound="whistle" if last is None else None, bounce=True)
+        tl.add(1500, fin, "fade_in", 500)
+        for i, q in enumerate(QUESTIONS):
+            cx = ball_x[i]
+            if i in done and i != last:
+                # cau da tra loi dung tu truoc: bong mo san, khong con so, khong bam duoc
+                pic(s, "done_overlay", cx - 1.05, ball_y - 1.05, w=2.1, label=f"Ball {i + 1} done")
+                continue
+            badge = box(s, cx - 0.45, 6.58, 0.9, 0.9, fill=TEAM_RGB[q["color"]], line="FFFFFF", line_w=5,
+                        shape=MSO_SHAPE.OVAL, label=f"Ball number {i + 1}")
+            write(badge, str(i + 1), size=40, color="FFFFFF", margins=0)
+            shadow(badge, 6, 3, 45)
+            tl.add(600 + 150 * i, badge, "pop_in", 450, sound="pop" if i == 0 and last is None else None)
+            if i == last:
+                # vua tra loi dung: bong tu mo dan, so thu nho roi bien mat
+                veil = pic(s, "done_overlay", cx - 1.05, ball_y - 1.05, w=2.1, label=f"Ball {i + 1} fade")
+                tl.add(1500, veil, "zoom_in", 700, sound="pop")
+                tl.add(1500, badge, "scale", 600, by=15)
+                tl.add(1500, badge, "fade_out", 600)
+                continue
+            hot = box(s, cx - ball_r, ball_y - ball_r, 2 * ball_r, 2 * ball_r, fill="FFFFFF", alpha=0,
+                      shape=MSO_SHAPE.OVAL, label=f"Ball {i + 1} (bam de choi)")
+            links.append((hot, QS[(done, i)]))
+            hot_n = box(s, cx - 0.45, 6.58, 0.9, 0.9, fill="FFFFFF", alpha=0, shape=MSO_SHAPE.OVAL,
+                        label=f"Ball number {i + 1} (bam de choi)")
+            links.append((hot_n, QS[(done, i)]))
+        if len(done) == N:
+            tl.add(2300, fin, "scale", 600, by=112, autorev=True, repeat="indefinite")
+        tl.commit("fade", "med")
+        s.notes_slide.notes_text_frame.text = (
+            "Màn hình chọn bóng. Bấm vào quả bóng (hoặc số) để chơi câu hỏi của cầu thủ đó.\n"
+            "Trả lời ĐÚNG rồi bấm HOME: quay lại đây, quả bóng và số của câu đó tự mờ / biến mất.\n"
+            "Trả lời SAI: bấm BACK để quay lại câu hỏi chọn lại.\n"
+            "Chơi xong, bấm FINISH để sang màn hình chúc mừng. "
+            "(File có nhiều slide vì dựng sẵn màn hình này cho mọi trường hợp; trình chiếu từ slide 1.)")
 
-    # ---------------------------------------------------- SLIDE 3-17: cau hoi
-    for i, q in enumerate(QUESTIONS):
-        n_q, n_ok, n_bad = 3 + 3 * i, 4 + 3 * i, 5 + 3 * i
-        letters = "ABCD"
-
+    # ---------------------------------------------------- CAU HOI + KET QUA
+    for (done, i), s_q in QS.items():
+        q = QUESTIONS[i]
+        s_ok, s_bad = GOAL[(done, i)], WRONG[i]
         # ---- slide cau hoi
-        s = S(n_q)
+        s = s_q
         tl = Timeline(s, snd)
         pic(s, q["kick"], 0, 0, SW, SH, label="Background (cau thu chuan bi sut)")
         card = box(s, 4.7, 0.55, 7.0, 4.75, fill="FFFFFF", alpha=92, line=NAVY, line_w=4, radius=0.08,
@@ -589,7 +618,7 @@ def build(macro=False):
                     label=f"Answer {letters[k]}" + (" (DUNG)" if k == q["ans"] else ""))
             write(b, f"{letters[k]}.  {opt}", size=26, color="FFFFFF", margins=0.08)
             shadow(b, 6, 3, 40)
-            links.append((b, n_ok if k == q["ans"] else n_bad))
+            links.append((b, s_ok if k == q["ans"] else s_bad))
             tl.add(900 + 140 * k, b, "pop_in", 450, sound="pop")
         tl.commit("fade", "med")
         s.notes_slide.notes_text_frame.text = (
@@ -597,8 +626,15 @@ def build(macro=False):
             "Bấm vào đáp án: đúng → slide GOAL!, sai → slide OH NO!. "
             "Muốn sửa câu hỏi: sửa chữ trực tiếp; nếu đổi đáp án đúng thì đổi lại liên kết (Insert > Link > Place in This Document).")
 
-        for correct in (True, False):
-            s = S(n_ok if correct else n_bad)
+
+    for key, s in list(GOAL.items()) + [(None, w) for w in WRONG.values()]:
+        correct = key is not None
+        if correct:
+            done, i = key
+        else:
+            i = [k for k, w in WRONG.items() if w is s][0]
+        q = QUESTIONS[i]
+        if True:
             tl = Timeline(s, snd)
             pic(s, "bg_goalcam.jpg", 0, 0, SW, SH, label="Background (khung thanh)")
             # thu mon dung cho
@@ -639,7 +675,7 @@ def build(macro=False):
                 tl.add(1520, word, "pop_in", 700, sound="goal")
                 tl.add(1900, player, "rise_in", 650)
                 tl.add(2400, word, "scale", 520, by=108, autorev=True, repeat="indefinite")
-                hb = home_button(s, S(2), macro=f"GoalHome{i + 1}" if macro else None)
+                hb = home_button(s, MENU[(done | {i}, i)])
                 tl.add(2600, hb, "pop_in", 450)
                 s.notes_slide.notes_text_frame.text = "Trả lời ĐÚNG. Bấm HOME để quay lại chọn bóng."
             else:
@@ -653,15 +689,16 @@ def build(macro=False):
                 tl.add(2000, player, "rise_in", 650)
                 tl.add(2600, word, "spin", 260, deg=6, autorev=True, repeat="3000")
                 hb = pic(s, "btn_back", 0.3, 0.25, w=2.1, label="BACK")
-                hb.click_action.target_slide = S(n_q)
+                go_last_viewed(hb)  # ve lai dung slide cau hoi vua xem
                 tl.add(3000, hb, "pop_in", 450)
                 s.notes_slide.notes_text_frame.text = (
                     f"Trả lời SAI. Bấm BACK để quay lại câu hỏi và chọn lại "
                     f"(đáp án đúng: {letters[q['ans']]}. {q['opts'][q['ans']]}).")
             tl.commit("fade", "fast")
 
+
     # ---------------------------------------------------- SLIDE 18: chuc mung
-    s = S(18)
+    s = FINAL
     tl = Timeline(s, snd)
     pic(s, "bg_confetti.jpg", 0, 0, SW, SH, label="Background")
     cast = [("happy_red7", -0.45), ("happy_purple8", 1.85), ("happy_yellow9", 8.05),
@@ -673,7 +710,7 @@ def build(macro=False):
     title = pic(s, "t_congrats", 2.67, 0.35, w=9.0, label="CONGRATULATIONS!")
     champ = pic(s, "t_champions", 3.97, 1.8, w=6.2, label="YOU ARE THE CHAMPIONS!")
     again = pic(s, "btn_again", 0.3, 0.25, w=2.6, label="PLAY AGAIN button")
-    links.append((again, 1))
+    links.append((again, INTRO))
     tl.add(0, title, "drop_in", 900, sound="victory", bounce=True)
     tl.add(700, champ, "zoom_in", 600)
     for k, shp in enumerate([order[0], order[1], keeper, order[4], order[2], order[3]]):
@@ -685,27 +722,22 @@ def build(macro=False):
     s.notes_slide.notes_text_frame.text = "Màn hình chúc mừng. PLAY AGAIN quay về slide đầu."
 
     # ---------------------------------------------------- gan lien ket
-    for shape, n in links:
-        shape.click_action.target_slide = S(n)
+    for shape, target in links:
+        shape.click_action.target_slide = target
 
-    if macro:
-        s2 = S(2).notes_slide.notes_text_frame
-        s2.text = ("Bấm vào quả bóng hoặc số để chơi (số đã chọn tự chuyển xám). Trả lời ĐÚNG rồi bấm HOME thì quả bóng tự hiện dấu ✔ "
-                   "(cần bật macro: Enable Content). Bấm START ở slide 1 để xóa hết dấu ✔ và chơi lại.\n"
-                   "Chơi xong 5 câu, bấm FINISH để sang màn hình chúc mừng.")
-        tmp = os.path.join(OUTDIR, "_tmp_macro.pptx")
-        prs.save(tmp)
-        out = os.path.join(OUTDIR, "Football_Challenge_tu_dong_tick.pptm")
-        to_pptm(tmp, out)
-        os.remove(tmp)
-    else:
-        out = os.path.join(OUTDIR, "Football_Challenge.pptx")
-        prs.save(out)
-    print("Saved", out)
+    out = os.path.join(OUTDIR, "Football_Challenge.pptx")
+    prs.save(out)
+    print("Saved", out, "-", len(prs.slides), "slides")
+
+
+def go_last_viewed(shape):
+    """Hanh dong 'Last Slide Viewed' (quay lai slide vua xem)."""
+    cNvPr = shape._element.xpath("./*[1]/p:cNvPr")[0]
+    for old in cNvPr.findall(qn("a:hlinkClick")):
+        cNvPr.remove(old)
+    cNvPr.insert(0, etree.fromstring(
+        f'<a:hlinkClick {NS} r:id="" action="ppaction://hlinkshowjump?jump=lastslideviewed"/>'))
 
 
 if __name__ == "__main__":
-    import sys
-    build(macro=False)
-    if "--vba" in sys.argv:  # ban macro chi tao khi can
-        build(macro=True)
+    build()
